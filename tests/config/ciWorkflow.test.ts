@@ -316,6 +316,7 @@ describe("CI backend scope", () => {
     expect(clippy.env).toEqual(backend.env);
     expect(run(clippy.steps)).toBe(run(backend.steps));
     expect(workflow.jobs["ci-gate"].needs).toContain("backend-windows-clippy");
+    expect(workflow.jobs["ci-gate"].needs).toContain("readme-parity");
   });
 
   it("still skips backend on a main push with no backend changes", () => {

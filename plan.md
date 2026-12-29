@@ -178,5 +178,5 @@
 - [ ] **隐私与故障转移**。用合成密钥和个人信息让 A 失败、B 成功。两个上游仅收到替换后的文本，客户端收到正确还原的文本和工具参数。逐字节切分占位符，交错两路工具调用，验证引号、反斜杠、中文和未知标记。阻断场景上游收到的请求数为零。
 - [ ] **可观测性**。同时发起 20 条模拟请求，包含长时间只有心跳的流。以本机 P95 事件可见延迟小于 500 ms 为初始目标，记录面板开关前后的首字延迟及内存。反复开关面板、重启代理后无重复记录或悬挂请求。用量统计与原基线对齐。
 - [ ] **UI 与兼容**。复用现有组件和翻译体系，检查深浅色、窄窗口、键盘导航及错误提示。在 Windows、macOS、Linux 验证支持的客户端。优先扩展侧栏、`navigation.ts`、`AppsPage`、`AddProviderDialog`、`UniversalProviderFormModal`、`useProxyStatus`、`RequestLogTable` 和 Rust 代理相关测试。
-- [ ] **验证命令**。在 CCS 根目录运行 `pnpm typecheck`、`pnpm test:unit`、`cargo test --manifest-path src-tauri/Cargo.toml`，再用 `pnpm tauri dev` 完成真实界面联调。
+- [ ] **验证命令**。推送到 `main` 或 `colaswitch-dev` 后由 GitHub Actions CI 执行适用的前端类型检查、单元测试和 Rust 检查。需要下载桌面二进制时手动运行 `ColaSwitch Build`。不在本机执行 typecheck、测试或编译任务。真实界面交互验收按可用的远程或目标平台环境记录结果。
 - [ ] **回退**。升级前备份数据库和受管配置。共享入口与实时视图可以独立关闭。可逆脱敏发生异常时保持拦截，用户明确改选固定替换或关闭后再恢复发送。降级前导出分配差异，恢复兼容的数据库与客户端配置，并核对当前直连和路由目标。

@@ -30,9 +30,11 @@
 
 ## 验证与编译约定
 
-用户要求项目由 GitHub Actions 编译，不在本机编译。`.github/workflows/colaswitch-build.yml` 在推送 `main` 或 `colaswitch-dev` 时编译 Ubuntu、Windows 和 macOS 版本，并上传 Actions artifact。GitHub Actions 保持可用。已经取消的旧运行不会自动恢复，后续提交或手动触发可开启新运行。
+用户要求本机不运行 typecheck、测试或编译任务。`.github/workflows/ci.yml` 在推送 `main` 或 `colaswitch-dev`、针对这两个分支创建 PR、定时以及手动运行时执行适用的检查。它是开发提交的自动验证入口。
 
-仓库现有 CCS CI、发布和维护 workflow 也保留。改动完成后检查 Actions 状态和日志，遇到失败应修复 workflow 或代码，再由 GitHub Actions 重跑。批次 1 的界面验收仍按 `plan.md` 覆盖展开、折叠、窄窗、深浅主题、键盘焦点、选中态、重启恢复、旧页面路径、应用切换和托盘入口。
+`.github/workflows/colaswitch-build.yml` 在推送 `main` 或 `colaswitch-dev` 时运行，也可通过 `workflow_dispatch` 手动启动。它负责在 Ubuntu、Windows 和 macOS 编译并上传 Actions artifact。
+
+改动完成后检查 GitHub Actions 状态和日志，遇到失败应修复 workflow 或代码，再由 GitHub Actions 重跑。批次 1 的界面验收仍按 `plan.md` 覆盖展开、折叠、窄窗、深浅主题、键盘焦点、选中态、重启恢复、旧页面路径、应用切换和托盘入口。
 
 ## 维护边界
 
