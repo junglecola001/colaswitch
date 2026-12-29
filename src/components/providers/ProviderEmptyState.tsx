@@ -76,7 +76,7 @@ export function ProviderEmptyState({
             {onCreate && (
               <Button variant="neutral" size="regular" onClick={onCreate}>
                 <Plus className="h-4 w-4" />
-                {t("provider.addProvider")}
+                {t("sharedCatalog.openProviders")}
               </Button>
             )}
             {!emptyCopyNs && onImport && (

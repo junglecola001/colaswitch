@@ -82,11 +82,12 @@ export function useAppMode(appType: string, enabled = true) {
 }
 
 /** 应用现在的模式（直连 / 路由 / 聚合），还没读到的不在里面。和 {@link useAppMode} 同一份缓存。 */
-export function useAppModes(): Partial<Record<AppId, AppMode>> {
+export function useAppModes(enabled = true): Partial<Record<AppId, AppMode>> {
   return useQueries({
     queries: ROUTE_MODE_APP_IDS.map((app) => ({
       queryKey: ["providers", app, "mode"],
       queryFn: () => proxyApi.getAppMode(app),
+      enabled,
       staleTime: 30_000,
     })),
     combine: combineAppModes,

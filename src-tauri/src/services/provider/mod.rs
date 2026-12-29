@@ -9728,6 +9728,62 @@ impl ProviderService {
         Ok(true)
     }
 
+    /// Register one app's provider card without changing the selected provider or its live files.
+    pub fn assign_universal(
+        state: &AppState,
+        id: &str,
+        app_type: AppType,
+        model: &str,
+    ) -> Result<(), AppError> {
+        crate::scope::require_enabled(&app_type)?;
+        let model = model.trim();
+        // Codex's existing projector embeds the model ID in a quoted TOML string.
+        if model.is_empty()
+            || model.chars().any(|ch| ch.is_control() || ch == '"' || ch == '\\')
+        {
+            return Err(AppError::InvalidInput("Invalid model identifier".into()));
+        }
+        let mut provider = state
+            .db
+            .get_universal_provider(id)?
+            .ok_or_else(|| AppError::InvalidInput("Shared provider no longer exists".into()))?;
+        if !matches!(provider.provider_type.as_str(), "newapi" | "custom_gateway") {
+            return Err(AppError::InvalidInput(
+                "Automatic assignment currently requires a compatible API gateway".into(),
+            ));
+        }
+        let mut child = match &app_type {
+            AppType::Claude => {
+                provider.apps.claude = true;
+                provider.models.claude.get_or_insert_with(Default::default).model = Some(model.into());
+                provider.to_claude_provider()
+            }
+            AppType::Codex => {
+                provider.apps.codex = true;
+                provider.models.codex.get_or_insert_with(Default::default).model = Some(model.into());
+                provider.to_codex_provider()
+            }
+            AppType::Gemini => {
+                provider.apps.gemini = true;
+                provider.models.gemini.get_or_insert_with(Default::default).model = Some(model.into());
+                provider.to_gemini_provider()
+            }
+            _ => None,
+        }
+        .ok_or_else(|| AppError::InvalidInput("Agent does not support shared assignment yet".into()))?;
+
+        if let Some(existing) = state.db.get_provider_by_id(&child.id, &app_type)? {
+            // Preserve the Agent-local presentation and ordering while allowing this
+            // assignment to change the model. The generated card is saved to the
+            // database only; live client configuration is changed by connection controls.
+            child.meta = existing.meta;
+            child.created_at = existing.created_at;
+            child.sort_index = existing.sort_index;
+        }
+        Self::validate_provider_settings(&app_type, &child)?;
+        state.db.save_universal_assignment(&provider, &app_type, &child)
+    }
+
     /// 删除统一供应商
     pub fn delete_universal(state: &AppState, id: &str) -> Result<bool, AppError> {
         // 获取统一供应商（用于删除生成的子供应商）

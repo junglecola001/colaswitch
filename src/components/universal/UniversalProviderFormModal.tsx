@@ -25,6 +25,7 @@ interface UniversalProviderFormModalProps {
   onSaveAndSync?: (provider: UniversalProvider) => void;
   editingProvider?: UniversalProvider | null;
   initialPreset?: UniversalProviderPreset | null;
+  catalogOnly?: boolean;
 }
 
 export function UniversalProviderFormModal({
@@ -34,6 +35,7 @@ export function UniversalProviderFormModal({
   onSaveAndSync,
   editingProvider,
   initialPreset,
+  catalogOnly = false,
 }: UniversalProviderFormModalProps) {
   const isDarkMode = useDarkMode();
   const { t } = useTranslation();
@@ -93,12 +95,12 @@ export function UniversalProviderFormModal({
       setApiKey("");
       setWebsiteUrl(defaultPreset.websiteUrl || "");
       setNotes("");
-      setClaudeEnabled(defaultPreset.defaultApps.claude);
-      setCodexEnabled(defaultPreset.defaultApps.codex);
-      setGeminiEnabled(defaultPreset.defaultApps.gemini);
-      setModels(deepClone(defaultPreset.defaultModels));
+      setClaudeEnabled(!catalogOnly && defaultPreset.defaultApps.claude);
+      setCodexEnabled(!catalogOnly && defaultPreset.defaultApps.codex);
+      setGeminiEnabled(!catalogOnly && defaultPreset.defaultApps.gemini);
+      setModels(catalogOnly ? {} : deepClone(defaultPreset.defaultModels));
     }
-  }, [editingProvider, initialPreset, isOpen]);
+  }, [catalogOnly, editingProvider, initialPreset, isOpen]);
 
   // 选择预设
   const handlePresetSelect = useCallback(
@@ -106,13 +108,15 @@ export function UniversalProviderFormModal({
       setSelectedPreset(preset);
       if (!isEditMode) {
         setName(preset.name);
-        setClaudeEnabled(preset.defaultApps.claude);
-        setCodexEnabled(preset.defaultApps.codex);
-        setGeminiEnabled(preset.defaultApps.gemini);
-        setModels(deepClone(preset.defaultModels));
+        if (!catalogOnly) {
+          setClaudeEnabled(preset.defaultApps.claude);
+          setCodexEnabled(preset.defaultApps.codex);
+          setGeminiEnabled(preset.defaultApps.gemini);
+          setModels(deepClone(preset.defaultModels));
+        }
       }
     },
-    [isEditMode],
+    [catalogOnly, isEditMode],
   );
 
   // 更新模型配置
@@ -358,7 +362,7 @@ requires_openai_auth = true`;
           onClick={handleSubmit}
           disabled={!name.trim() || !baseUrl.trim() || !apiKey.trim()}
         >
-          {t("common.add", { defaultValue: "添加" })}
+          {isEditMode ? t("common.save") : t("common.add")}
         </Button>
       )}
     </>
@@ -499,7 +503,7 @@ requires_openai_auth = true`;
         </div>
 
         {/* 应用启用 */}
-        <div className="space-y-3">
+        <div hidden={catalogOnly} className="space-y-3">
           <Label>
             {t("universalProvider.enabledApps", { defaultValue: "启用的应用" })}
           </Label>
@@ -538,7 +542,7 @@ requires_openai_auth = true`;
         </div>
 
         {/* 模型配置 */}
-        <div className="space-y-4">
+        <div hidden={catalogOnly} className="space-y-4">
           <Label>
             {t("universalProvider.modelConfig", { defaultValue: "模型配置" })}
           </Label>
@@ -655,7 +659,7 @@ requires_openai_auth = true`;
         </div>
 
         {/* 配置 JSON 预览 */}
-        {isEditMode && (claudeEnabled || codexEnabled || geminiEnabled) && (
+        {!catalogOnly && isEditMode && (claudeEnabled || codexEnabled || geminiEnabled) && (
           <div className="space-y-4">
             <Label>
               {t("universalProvider.configJsonPreview", {

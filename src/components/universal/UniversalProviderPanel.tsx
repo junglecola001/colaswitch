@@ -10,7 +10,17 @@ import { universalProvidersApi } from "@/lib/api";
 import type { UniversalProvider, UniversalProvidersMap } from "@/types";
 import { deepClone } from "@/utils/deepClone";
 
-export function UniversalProviderPanel() {
+export function UniversalProviderPanel({
+  catalogOnly = false,
+  addRequest = 0,
+  onAddRequestHandled,
+  onManageAgents,
+}: {
+  catalogOnly?: boolean;
+  addRequest?: number;
+  onAddRequestHandled?: () => void;
+  onManageAgents?: () => void;
+}) {
   const { t } = useTranslation();
 
   // 状态
@@ -52,14 +62,21 @@ export function UniversalProviderPanel() {
     loadProviders();
   }, [loadProviders]);
 
+  useEffect(() => {
+    if (!addRequest) return;
+    setEditingProvider(null);
+    setIsFormOpen(true);
+    onAddRequestHandled?.();
+  }, [addRequest, onAddRequestHandled]);
+
   // 添加/编辑供应商（弹窗提交后自己会关，编辑状态由 onClose 清）
   const handleSave = useCallback(
     async (provider: UniversalProvider) => {
       try {
-        await universalProvidersApi.upsert(provider);
+        await universalProvidersApi.upsert(provider, catalogOnly || undefined);
 
         // 新建模式下自动同步到各应用
-        if (!editingProvider) {
+        if (!catalogOnly && !editingProvider) {
           try {
             await universalProvidersApi.sync(provider.id);
           } catch (error) {
@@ -80,9 +97,11 @@ export function UniversalProviderPanel() {
             ? t("universalProvider.updated", {
                 defaultValue: "统一供应商已更新",
               })
-            : t("universalProvider.addedAndSynced", {
-                defaultValue: "统一供应商已添加并同步",
-              }),
+            : catalogOnly
+              ? t("sharedCatalog.saved")
+              : t("universalProvider.addedAndSynced", {
+                  defaultValue: "统一供应商已添加并同步",
+                }),
         );
         loadProviders();
       } catch (error) {
@@ -94,7 +113,7 @@ export function UniversalProviderPanel() {
         );
       }
     },
-    [editingProvider, loadProviders, t],
+    [catalogOnly, editingProvider, loadProviders, t],
   );
 
   // 保存并同步供应商（编辑弹窗提交后自己会关，编辑状态由 onClose 清）
@@ -138,7 +157,10 @@ export function UniversalProviderPanel() {
     if (!deleteConfirm.id) return;
 
     try {
-      await universalProvidersApi.delete(deleteConfirm.id);
+      await universalProvidersApi.delete(
+        deleteConfirm.id,
+        catalogOnly || undefined,
+      );
       toast.success(
         t("universalProvider.deleted", { defaultValue: "统一供应商已删除" }),
       );
@@ -153,7 +175,7 @@ export function UniversalProviderPanel() {
     } finally {
       setDeleteConfirm({ open: false, id: "", name: "" });
     }
-  }, [deleteConfirm.id, loadProviders, t]);
+  }, [catalogOnly, deleteConfirm.id, loadProviders, t]);
 
   // 同步供应商
   const handleSync = useCallback(async () => {
@@ -198,8 +220,12 @@ export function UniversalProviderPanel() {
         name: `${provider.name} copy`,
         createdAt: Date.now(),
       };
+      if (catalogOnly) {
+        duplicated.apps = { claude: false, codex: false, gemini: false };
+        duplicated.models = {};
+      }
       try {
-        await universalProvidersApi.upsert(duplicated);
+        await universalProvidersApi.upsert(duplicated, catalogOnly || undefined);
       } catch (error) {
         console.error("Failed to duplicate universal provider:", error);
         toast.error(
@@ -210,6 +236,11 @@ export function UniversalProviderPanel() {
         return;
       }
 
+      if (catalogOnly) {
+        toast.success(t("sharedCatalog.saved"));
+        loadProviders();
+        return;
+      }
       // 副本已经存进去了：同步失败只提示，并刷新列表，免得用户以为没复制成功再点一次
       try {
         await universalProvidersApi.sync(duplicated.id);
@@ -228,7 +259,7 @@ export function UniversalProviderPanel() {
       }
       loadProviders();
     },
-    [loadProviders, t],
+    [catalogOnly, loadProviders, t],
   );
 
   // 打开编辑
@@ -267,10 +298,12 @@ export function UniversalProviderPanel() {
 
       {/* 描述 */}
       <p className="text-sm text-fg-2">
-        {t("universalProvider.description", {
-          defaultValue:
-            "统一供应商可以同时管理 Claude、Codex 和 Gemini 的配置。修改后会自动同步到所有启用的应用。",
-        })}
+        {catalogOnly
+          ? t("sharedCatalog.description")
+          : t("universalProvider.description", {
+              defaultValue:
+                "统一供应商可以同时管理 Claude、Codex 和 Gemini 的配置。修改后会自动同步到所有启用的应用。",
+            })}
       </p>
 
       {/* 供应商列表 */}
@@ -300,7 +333,8 @@ export function UniversalProviderPanel() {
               provider={provider}
               onEdit={handleEdit}
               onDelete={handleDeleteClick}
-              onSync={handleSyncClick}
+              onSync={catalogOnly ? undefined : handleSyncClick}
+              onManageAgents={onManageAgents}
               onDuplicate={handleDuplicate}
             />
           ))}
@@ -310,7 +344,10 @@ export function UniversalProviderPanel() {
       {/* 添加入口：表单里可以选 NewAPI 或自定义网关 */}
       {!loading && (
         <div className="flex justify-center">
-          <Button onClick={() => setIsFormOpen(true)}>
+          <Button
+            data-tour={catalogOnly ? "add-provider" : undefined}
+            onClick={() => setIsFormOpen(true)}
+          >
             <Plus className="h-4 w-4" />
             {t("universalProvider.add", { defaultValue: "添加统一供应商" })}
           </Button>
@@ -325,8 +362,9 @@ export function UniversalProviderPanel() {
           setEditingProvider(null);
         }}
         onSave={handleSave}
-        onSaveAndSync={handleSaveAndSync}
+        onSaveAndSync={catalogOnly ? undefined : handleSaveAndSync}
         editingProvider={editingProvider}
+        catalogOnly={catalogOnly}
       />
 
       {/* 删除确认对话框 */}

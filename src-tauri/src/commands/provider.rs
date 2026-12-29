@@ -1239,6 +1239,33 @@ pub async fn get_universal_providers(
     run_db_task(&state, ProviderService::list_universal).await
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedProviderOption {
+    id: String,
+    name: String,
+    models: crate::provider::UniversalProviderModels,
+}
+
+#[tauri::command]
+pub async fn get_shared_provider_options(
+    state: State<'_, AppState>,
+) -> Result<Vec<SharedProviderOption>, String> {
+    run_db_task(&state, |state| {
+        let options = ProviderService::list_universal(state)?
+            .into_values()
+            .filter(|provider| matches!(provider.provider_type.as_str(), "newapi" | "custom_gateway"))
+            .map(|provider| SharedProviderOption {
+                id: provider.id,
+                name: provider.name,
+                models: provider.models,
+            })
+            .collect();
+        Ok::<_, AppError>(options)
+    })
+    .await
+}
+
 /// 保存 / 删除是读整份映射再写回，同步按映射重写子供应商：主线程不再替它们排队，
 /// 连点「复制」会读到同一份旧映射、后写者覆盖前者，同步与删除交错会留下孤儿子供应商。
 pub(super) static UNIVERSAL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -1260,10 +1287,20 @@ where
 pub async fn upsert_universal_provider(
     app: AppHandle,
     state: State<'_, AppState>,
-    provider: UniversalProvider,
+    mut provider: UniversalProvider,
+    catalog_only: Option<bool>,
 ) -> Result<bool, String> {
     let id = provider.id.clone();
     let result = universal_mutation(&state, move |state| {
+        if catalog_only == Some(true) {
+            if let Some(current) = state.db.get_universal_provider(&provider.id)? {
+                provider.apps = current.apps;
+                provider.models = current.models;
+            } else {
+                provider.apps = Default::default();
+                provider.models = Default::default();
+            }
+        }
         ProviderService::upsert_universal(state, provider)
     })
     .await?;
@@ -1274,13 +1311,41 @@ pub async fn upsert_universal_provider(
 }
 
 #[tauri::command]
+pub async fn assign_universal_provider(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    app_type: String,
+    model: String,
+) -> Result<(), String> {
+    let app_type = AppType::from_str(&app_type)?;
+    let target = id.clone();
+    universal_mutation(&state, move |state| {
+        ProviderService::assign_universal(state, &target, app_type, &model)
+    })
+    .await?;
+    emit_universal_provider_synced(&app, "assign", &id);
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn delete_universal_provider(
     app: AppHandle,
     state: State<'_, AppState>,
     id: String,
+    catalog_only: Option<bool>,
 ) -> Result<bool, String> {
     let target = id.clone();
     let result = universal_mutation(&state, move |state| {
+        if catalog_only == Some(true) {
+            if let Some(provider) = state.db.get_universal_provider(&target)? {
+                if provider.apps.claude || provider.apps.codex || provider.apps.gemini {
+                    return Err(AppError::InvalidInput(
+                        "A shared provider with Agent assignments cannot be deleted".into(),
+                    ));
+                }
+            }
+        }
         ProviderService::delete_universal(state, &target)
     })
     .await?;

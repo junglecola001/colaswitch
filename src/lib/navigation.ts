@@ -1,7 +1,8 @@
 import type { AppId } from "@/lib/api";
+import { APP_IDS } from "@/config/appSpecs";
 
 /**
- * 主窗口的导航模型（v7）：侧栏选一个应用或一个全局页；设置单独占一屏。
+ * 主窗口导航：Agent 快捷项和目录共用应用页，全局页按功能分组，设置单独占一屏。
  *
  * - 应用页：点侧栏应用行进入供应商页；OpenClaw、Hermes 在页头下用下划线页签（PageTabs）切到自己的专属页。
  * - 全局页：用量统计、授权中心、MCP、Skills、插件、提示词、会话、应用（安装与显示），每样只出现一次。
@@ -15,6 +16,7 @@ export type AppPage =
   | "hermesMemory";
 
 export type GlobalPage =
+  | "sharedProviders"
   | "usage"
   | "auth"
   | "mcp"
@@ -52,6 +54,7 @@ const APP_PAGES: AppPage[] = [
 ];
 
 const GLOBAL_PAGES: GlobalPage[] = [
+  "sharedProviders",
   "usage",
   "auth",
   "mcp",
@@ -65,6 +68,28 @@ const GLOBAL_PAGES: GlobalPage[] = [
 
 export const VIEW_STORAGE_KEY = "cc-switch-last-view";
 export const APP_STORAGE_KEY = "cc-switch-last-app";
+export const PINNED_AGENTS_STORAGE_KEY = "colaswitch-pinned-agents";
+
+export function readPinnedAgents(): AppId[] {
+  try {
+    const saved: unknown = JSON.parse(
+      localStorage.getItem(PINNED_AGENTS_STORAGE_KEY) ?? "[]",
+    );
+    return Array.isArray(saved)
+      ? APP_IDS.filter((app) => saved.includes(app))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function storePinnedAgents(apps: readonly AppId[]) {
+  try {
+    localStorage.setItem(PINNED_AGENTS_STORAGE_KEY, JSON.stringify(apps));
+  } catch {
+    // 仍可在当前窗口使用。
+  }
+}
 
 /** 旧版视图名 → 新视图（OpenClaw 的三个配置页合成了一个）。 */
 const LEGACY_VIEWS: Record<string, View> = {
@@ -79,7 +104,9 @@ export function isAppPage(view: View): view is AppPage {
 
 export function parseView(value: string | null | undefined): View | null {
   if (!value) return null;
-  if (value in LEGACY_VIEWS) return LEGACY_VIEWS[value];
+  if (Object.prototype.hasOwnProperty.call(LEGACY_VIEWS, value)) {
+    return LEGACY_VIEWS[value];
+  }
   if (value === "settings") return "settings";
   if ((APP_PAGES as string[]).includes(value)) return value as AppPage;
   if ((GLOBAL_PAGES as string[]).includes(value)) return value as GlobalPage;

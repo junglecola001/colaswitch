@@ -35,26 +35,31 @@ import {
   ArrowUpCircle,
   ChevronDown,
   Download,
+  Folder,
   GripVertical,
   Info,
   LayoutGrid,
   Loader2,
   MoreHorizontal,
   EyeOff,
+  Link2,
+  Pin,
+  PinOff,
   RefreshCw,
   Trash2,
 } from "lucide-react";
 import { settingsApi, type AppId } from "@/lib/api";
-import { APP_IDS } from "@/config/appSpecs";
+import { APP_IDS, appHas } from "@/config/appSpecs";
 import { providersApi } from "@/lib/api/providers";
 import { CLAUDE_DESKTOP_STATUS_QUERY_KEY } from "@/lib/query/queries";
+import { useAppModes } from "@/lib/query/proxy";
 import type {
   DesktopAppStatus,
   InstallMethod,
   ToolInstallation,
   ToolInstallationReport,
 } from "@/lib/api/settings";
-import type { VisibleApps } from "@/types";
+import type { Settings, VisibleApps } from "@/types";
 import {
   DEFAULT_VISIBLE_APPS,
   isAppManaged,
@@ -81,6 +86,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { isUpdateAvailable } from "@/lib/version";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { HelpTip } from "@/components/ui/help-tip";
 import { HoverTip } from "@/components/ui/hover-tip";
@@ -117,6 +123,10 @@ import {
 } from "./installCommands";
 import { InstallCommandsDialog } from "./InstallCommandsDialog";
 import { ManualUninstallDialog } from "./ManualUninstallDialog";
+import {
+  SharedProviderAssignmentDialog,
+  type SharedAssignmentApp,
+} from "./SharedProviderAssignmentDialog";
 import {
   ENV_BADGE_CONFIG,
   TOOL_APP_IDS,
@@ -188,6 +198,32 @@ type DragHandle = {
 /** 可拖动的行把拖动把手交给里面的 `AppRow`（ToolRow 自己渲染 AppRow，不必逐层传参）。 */
 const DragHandleContext = createContext<DragHandle | null>(null);
 
+interface AppsPageProps {
+  onOpenAgent?: (app: AppId) => void;
+  onOpenAgentConfig?: (app: AppId) => void;
+  onOpenSharedProviders?: () => void;
+  pinnedAgents?: readonly AppId[];
+  onTogglePinnedAgent?: (app: AppId) => void;
+}
+
+const AgentDirectoryContext = createContext<
+  AppsPageProps & {
+    settings?: Settings | null;
+    onAssign?: (app: SharedAssignmentApp) => void;
+  }
+>({});
+
+function supportsSharedAssignment(app: AppId): app is SharedAssignmentApp {
+  return app === "claude" || app === "codex" || app === "gemini";
+}
+
+const DESKTOP_VARIANT_NAME: Partial<Record<AppId, string>> = {
+  agy: "Antigravity Desktop",
+  dsh: "DeepSeek Harness Desktop",
+  grokbuild: "Grok Build Desktop",
+  opencode: "OpenCode Desktop",
+};
+
 // 表头和应用行共用列宽；操作列宽取各行按钮和表头量宽按钮的最大值，最后一列是行尾的「⋯」菜单。
 // 版本列按内容取宽、最多 168px：它靠右对齐、右边各列等宽，各行仍然对得齐，省下的宽度留给应用名称。
 const APP_ROW_GRID =
@@ -210,8 +246,14 @@ function formatCheckedAt(timestamp: number, locale: string): string {
  * 停用一个应用：它从界面和托盘消失，后端也不再读写它的客户端文件（`settingsApi.setAppManaged`）。
  * 应用页头菜单里的「在侧栏隐藏」是另一回事：只影响界面，配置照常同步。
  */
-export function AppsPage() {
+export function AppsPage(directory: AppsPageProps = {}) {
   const { t, i18n } = useTranslation();
+  const [search, setSearch] = useState("");
+  const [installationFilter, setInstallationFilter] = useState("all");
+  const [modeFilter, setModeFilter] = useState("all");
+  const [assigningAgent, setAssigningAgent] =
+    useState<SharedAssignmentApp | null>(null);
+  const appModes = useAppModes(Boolean(directory.onOpenAgent));
   const [expanded, setExpanded] = useState<Partial<Record<ToolName, boolean>>>(
     {},
   );
@@ -405,18 +447,50 @@ export function AppsPage() {
   });
 
   // 与侧栏、应用配置共用探测结果及冷启动缓存，避免查询尚未完成时顺序不同。
-  const { orderedApps, installedApps, notInstalledApps, hasInstalledGrouping } =
-    useAppDisplayOrder(settings, i18n.language, { workbuddyStatusEnabled });
+  const {
+    orderedApps,
+    installedApps,
+    notInstalledApps,
+    hasInstalledGrouping,
+    installedStatus,
+  } = useAppDisplayOrder(settings, i18n.language, { workbuddyStatusEnabled });
   // 拖动仍更新完整的基准顺序，分组只影响展示。
   const appOrder = orderAppIds(settings?.appOrder);
   const toRow = (app: AppId): Row =>
     app === "qoder" ? { kind: "tool", tool: qoderTool } : ROW_BY_APP[app];
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filtering =
+    terms.length > 0 || installationFilter !== "all" || modeFilter !== "all";
+  const matches = (app: AppId) => {
+    const row = toRow(app);
+    const name = [
+      app,
+      APP_DISPLAY_NAME[app],
+      row.kind === "tool" ? toolDisplayName(row.tool) : undefined,
+      app === "qoder"
+        ? t(edition === "cn" ? "qoder.chinaEdition" : "qoder.globalEdition")
+        : undefined,
+      app === "workbuddy" ? workbuddyAppName(wbEdition) : undefined,
+      DESKTOP_VARIANT_NAME[app],
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return (
+      terms.every((term) => name.includes(term)) &&
+      (installationFilter === "all" ||
+        installedStatus[app] === (installationFilter === "installed")) &&
+      (modeFilter === "all" ||
+        (isAppManaged(settings, app) &&
+          (appHas(app, "routeMode") ? appModes[app] : "direct") === modeFilter))
+    );
+  };
   const sections: RowSection[] = !hasInstalledGrouping
     ? [
         {
           key: "all",
           title: t("appsPage.columnApp"),
-          rows: orderedApps.map(toRow),
+          rows: orderedApps.filter(matches).map(toRow),
         },
       ]
     : (
@@ -425,6 +499,7 @@ export function AppsPage() {
           { key: "notInstalled", apps: notInstalledApps },
         ] as const
       )
+        .map(({ key, apps }) => ({ key, apps: apps.filter(matches) }))
         .map(({ key, apps }) => ({
           key,
           title: t(
@@ -607,7 +682,7 @@ export function AppsPage() {
 
   // 在整份顺序里移动：组内两行之间夹着的别组应用相对次序不变
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!settings || !over || active.id === over.id) return;
+    if (filtering || !settings || !over || active.id === over.id) return;
     const oldIndex = appOrder.indexOf(active.id as AppId);
     const newIndex = appOrder.indexOf(over.id as AppId);
     if (oldIndex === -1 || newIndex === -1) return;
@@ -885,10 +960,16 @@ export function AppsPage() {
     );
 
   return (
-    <>
+    <AgentDirectoryContext.Provider
+      value={{
+        ...directory,
+        settings,
+        onAssign: directory.onOpenSharedProviders ? setAssigningAgent : undefined,
+      }}
+    >
       <AppPageHeader
         icon={<LayoutGrid className="h-5 w-5" strokeWidth={1.5} />}
-        title={t("nav.apps")}
+        title={t("nav.agents")}
         titleExtra={
           <HelpTip title={t("appsPage.helpTitle")}>
             {t("appsPage.helpBody")}
@@ -1020,6 +1101,48 @@ export function AppsPage() {
         className="min-h-0 flex-1 overflow-y-auto scroll-stable"
       >
         <div ref={tableRef} className="px-6 pb-10 pt-4">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              className="w-full sm:w-56"
+              aria-label={t("agentDirectory.search")}
+              placeholder={t("agentDirectory.search")}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <Select
+              value={installationFilter}
+              onValueChange={setInstallationFilter}
+            >
+              <SelectTrigger
+                aria-label={t("agentDirectory.installationFilter")}
+                className="w-auto"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("agentDirectory.allInstallations")}</SelectItem>
+                <SelectItem value="installed">{t("agentDirectory.installed")}</SelectItem>
+                <SelectItem value="notInstalled">{t("agentDirectory.notInstalled")}</SelectItem>
+              </SelectContent>
+            </Select>
+            {directory.onOpenAgent && (
+              <Select value={modeFilter} onValueChange={setModeFilter}>
+                <SelectTrigger
+                  aria-label={t("agentDirectory.modeFilter")}
+                  className="w-auto"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t("agentDirectory.allModes")}</SelectItem>
+                  <SelectItem value="direct">{t("mode.names.direct")}</SelectItem>
+                  <SelectItem value="route">{t("mode.names.route")}</SelectItem>
+                  <SelectItem value="stack">{t("mode.names.stack")}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </div>
           <div
             className={cn(
               APP_ROW_GRID,
@@ -1067,7 +1190,7 @@ export function AppsPage() {
                   <SectionTitle title={section.title} />
                 </div>
               )}
-              {section.key === "installed" ? (
+              {section.key === "installed" && !filtering ? (
                 // 只有已安装的能拖：未安装的排在哪无所谓；首次探测时还不知道装没装，也先不给拖
                 <DndContext
                   sensors={dragSensors}
@@ -1095,8 +1218,23 @@ export function AppsPage() {
               )}
             </section>
           ))}
+          {sections.every(({ rows }) => rows.length === 0) && (
+            <p role="status" className="px-4 py-6 text-fg-2">
+              {t("agentDirectory.noResults")}
+            </p>
+          )}
         </div>
       </div>
+
+      {assigningAgent && directory.onOpenSharedProviders && (
+        <SharedProviderAssignmentDialog
+          key={assigningAgent}
+          app={assigningAgent}
+          onClose={() => setAssigningAgent(null)}
+          onOpenProviders={directory.onOpenSharedProviders}
+          onOpenConnection={() => directory.onOpenAgent?.(assigningAgent)}
+        />
+      )}
 
       {installCommandsFor && (
         <InstallCommandsDialog
@@ -1190,7 +1328,7 @@ export function AppsPage() {
         onConfirm={tools.handleConfirmUpgrade}
         onCancel={tools.handleCancelUpgrade}
       />
-    </>
+    </AgentDirectoryContext.Provider>
   );
 }
 
@@ -1219,6 +1357,16 @@ function AppRow({
 }) {
   const { t } = useTranslation();
   const dragHandle = useContext(DragHandleContext);
+  const directory = useContext(AgentDirectoryContext);
+  const displayName = APP_DISPLAY_NAME[app];
+  const managed = isAppManaged(directory.settings, app);
+  const pinned = directory.pinnedAgents?.includes(app) ?? false;
+  const PinIcon = pinned ? PinOff : Pin;
+  const pinLabel = t(pinned ? "agentDirectory.unpin" : "agentDirectory.pin", {
+    name: displayName,
+  });
+  const configLabel = t("agentDirectory.openConfig", { name: displayName });
+  const assignmentLabel = t("sharedCatalog.assignTo", { name: displayName });
   return (
     <div
       data-tool-row={app}
@@ -1250,7 +1398,57 @@ function AppRow({
           />
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1.5 text-strong text-fg-1">
-              {name}
+              {directory.onOpenAgent && managed ? (
+                <button
+                  type="button"
+                  className="flex min-w-0 items-center gap-1.5 rounded-control text-start hover:underline focus-visible:outline-ring"
+                  aria-label={t("agentDirectory.openAgent", { name: displayName })}
+                  onClick={() => directory.onOpenAgent?.(app)}
+                >
+                  {name}
+                </button>
+              ) : (
+                name
+              )}
+              {directory.onOpenAgentConfig && (
+                <HoverTip content={configLabel}>
+                  <Button
+                    variant="quiet"
+                    size="icon-compact"
+                    className="size-6 shrink-0"
+                    aria-label={configLabel}
+                    onClick={() => directory.onOpenAgentConfig?.(app)}
+                  >
+                    <Folder className="size-3.5" />
+                  </Button>
+                </HoverTip>
+              )}
+              {directory.onAssign && managed && supportsSharedAssignment(app) && (
+                <HoverTip content={assignmentLabel}>
+                  <Button
+                    variant="quiet"
+                    size="icon-compact"
+                    className="size-6 shrink-0"
+                    aria-label={assignmentLabel}
+                    onClick={() => directory.onAssign?.(app)}
+                  >
+                    <Link2 className="size-3.5" />
+                  </Button>
+                </HoverTip>
+              )}
+              {directory.onTogglePinnedAgent && managed && (
+                <HoverTip content={pinLabel}>
+                  <Button
+                    variant="quiet"
+                    size="icon-compact"
+                    className="size-6 shrink-0"
+                    aria-label={pinLabel}
+                    onClick={() => directory.onTogglePinnedAgent?.(app)}
+                  >
+                    <PinIcon className="size-3.5" />
+                  </Button>
+                </HoverTip>
+              )}
             </div>
             {meta && (
               <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-caption text-fg-2">

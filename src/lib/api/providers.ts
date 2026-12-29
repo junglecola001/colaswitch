@@ -362,15 +362,28 @@ export const universalProvidersApi = {
   /**
    * 添加或更新统一供应商
    */
-  async upsert(provider: UniversalProvider): Promise<boolean> {
-    return await invoke("upsert_universal_provider", { provider });
+  async upsert(
+    provider: UniversalProvider,
+    catalogOnly?: boolean,
+  ): Promise<boolean> {
+    return await invoke("upsert_universal_provider", { provider, catalogOnly });
+  },
+
+  async assign(id: string, appType: AppId, model: string): Promise<void> {
+    return await invoke("assign_universal_provider", { id, appType, model });
+  },
+
+  async getOptions(): Promise<
+    Pick<UniversalProvider, "id" | "name" | "models">[]
+  > {
+    return await invoke("get_shared_provider_options");
   },
 
   /**
    * 删除统一供应商
    */
-  async delete(id: string): Promise<boolean> {
-    return await invoke("delete_universal_provider", { id });
+  async delete(id: string, catalogOnly?: boolean): Promise<boolean> {
+    return await invoke("delete_universal_provider", { id, catalogOnly });
   },
 
   /**

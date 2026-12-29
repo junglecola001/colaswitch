@@ -420,7 +420,15 @@ impl Database {
         let tx = conn
             .transaction()
             .map_err(|e| AppError::Database(e.to_string()))?;
+        Self::save_provider_in(&tx, app_type, provider)?;
+        tx.commit().map_err(|e| AppError::Database(e.to_string()))
+    }
 
+    pub(super) fn save_provider_in(
+        tx: &rusqlite::Transaction<'_>,
+        app_type: &AppType,
+        provider: &Provider,
+    ) -> Result<(), AppError> {
         let mut meta_clone = provider.meta.clone().unwrap_or_default();
         let endpoints = std::mem::take(&mut meta_clone.custom_endpoints);
         let mut meta_json = serde_json::to_string(&meta_clone)
@@ -537,7 +545,6 @@ impl Database {
             }
         }
 
-        tx.commit().map_err(|e| AppError::Database(e.to_string()))?;
         Ok(())
     }
 

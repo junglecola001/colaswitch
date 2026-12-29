@@ -1827,7 +1827,9 @@ pub fn run() {
             commands::open_provider_terminal,
             // Universal Provider management
             commands::get_universal_providers,
+            commands::get_shared_provider_options,
             commands::upsert_universal_provider,
+            commands::assign_universal_provider,
             commands::delete_universal_provider,
             commands::sync_universal_provider,
             // Custom icon library

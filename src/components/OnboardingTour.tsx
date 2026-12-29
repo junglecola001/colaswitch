@@ -55,7 +55,7 @@ export type TourAnchor =
   | "auth-toggles"
   | "auth-refresh";
 
-export type TourPage = "providers" | "apps" | "usage" | "auth";
+export type TourPage = "providers" | "apps" | "sharedProviders" | "usage" | "auth";
 
 interface TourTarget {
   /** 要圈出来的元素组：每个子数组圈成一个独立亮框（避免合并后误圈中间的其他按钮） */
@@ -211,8 +211,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "add",
     icon: Plus,
+    page: "sharedProviders",
     titleKey: "tutorial.add.title",
-    bodyKeys: ["tutorial.add.body"],
+    bodyKeys: ["sharedCatalog.description"],
     targets: [{ groups: [["add-provider"]] }],
   },
   {

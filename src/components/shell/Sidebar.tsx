@@ -16,6 +16,7 @@ import {
   KeyRound,
   Layers,
   LayoutGrid,
+  Network,
   Puzzle,
   Route,
   Server,
@@ -25,6 +26,7 @@ import {
 import type { AppId } from "@/lib/api";
 import type { VisibleApps } from "@/types";
 import { useAppDisplayOrder } from "@/hooks/useAppDisplayOrder";
+import { isAppManaged } from "@/config/appConfig";
 import type { GlobalPage, SettingsSection, View } from "@/lib/navigation";
 import { isAppPage } from "@/lib/navigation";
 import { SkillsIcon } from "@/components/BrandIcons";
@@ -62,11 +64,13 @@ interface SidebarProps {
   activeApp: AppId;
   view: View;
   visibleApps: VisibleApps;
+  pinnedAgents?: readonly AppId[];
   /** 首次运行还在选功能：按还没保存的勾选显示；不传就按设置里的 */
   previewDisabledFeatures?: string[];
   settingsSection: SettingsSection;
   onSelectApp: (app: AppId) => void;
   onSelectPage: (page: GlobalPage | "settings") => void;
+  onOpenGateway?: () => void;
   onSelectSettingsSection: (section: SettingsSection) => void;
   onExitSettings: () => void;
   /** 打开了「启动时检查应用更新」并且查到了新版本 */
@@ -76,7 +80,7 @@ interface SidebarProps {
 type DirectoryProps = SidebarProps & { collapsed: boolean };
 
 /**
- * 主导航（v7）：顶条 44 → 应用列表（唯一滚动的区域）→ 全局 7 项（贴底）→ 底栏「应用 · 设置」。
+ * 主导航：Agents、应用快捷项和功能分组共用滚动区，设置固定在底部。
  * 进入设置后整条侧栏换成设置目录。收起时按界面密度收成紧凑 / 舒适图标轨（见 useSidebarCollapsed）；
  * 展开 / 收起时宽度一步到位，边缘的滑动由盖板的 transform 动画画出（见 useSidebarCollapsed），文字不换行、被裁掉而不是挤成两行。
  * 收起时各行只剩图标，名字由 HoverTip 从右侧报；展开时文字可见，不再挂提示。
@@ -221,9 +225,11 @@ function MainDirectory({
   activeApp,
   view,
   visibleApps,
+  pinnedAgents = [],
   previewDisabledFeatures,
   onSelectApp,
   onSelectPage,
+  onOpenGateway,
   appsUpdateAvailable = false,
 }: DirectoryProps) {
   const { t, i18n } = useTranslation();
@@ -239,8 +245,18 @@ function MainDirectory({
     authNeedsAttention,
   } = useSidebarStatus({ usage: isFeatureEnabled(settings, "usage") });
   const { orderedApps } = useAppDisplayOrder(settings, i18n?.language);
-  // 顺序跟应用页一致（已安装优先，再按拖动后的 appOrder）
-  const apps = orderedApps.filter((app) => visibleApps[app]);
+  // 当前 Agent 总在前面，其余快捷项沿用目录顺序。
+  const shortcutVisible = (app: AppId) =>
+    visibleApps[app] || (pinnedAgents.includes(app) && isAppManaged(settings, app));
+  const apps = [
+    ...(shortcutVisible(activeApp) ? [activeApp] : []),
+    ...orderedApps.filter(
+      (app) =>
+        app !== activeApp &&
+        shortcutVisible(app) &&
+        pinnedAgents.includes(app),
+    ),
+  ];
   const onAppPage = isAppPage(view);
 
   // 选了的项里是 0 的不写（没配定价时金额总是 0）；命中率在今天还没有请求时不写；
@@ -274,99 +290,164 @@ function MainDirectory({
       : undefined;
   const todayTrailing = todayValues.length > 1 ? todayValues : todayText;
 
-  const allGlobals: {
+  type PageItem = {
     page: GlobalPage;
     label: string;
     icon: IconComponent;
     trailing?: string | string[];
     trailingLabel?: string;
     alert?: string;
-  }[] = [
-    { page: "mcp", label: "MCP", icon: Server },
-    { page: "skills", label: t("nav.skills"), icon: SkillsIcon },
-    { page: "plugins", label: t("nav.plugins"), icon: Puzzle },
-    { page: "prompts", label: t("nav.prompts"), icon: BookOpen },
-    { page: "sessions", label: t("nav.sessions"), icon: History },
-    {
-      page: "auth",
-      label: t("nav.auth"),
-      icon: KeyRound,
-      alert: authNeedsAttention ? t("nav.authNeedsReauth") : undefined,
-    },
-    {
-      page: "usage",
-      label: t("nav.usage"),
-      icon: ChartColumn,
-      trailing: todayTrailing,
-      trailingLabel: todayText,
-    },
-  ];
+  };
   // 关掉的功能（设置 → 通用）不出现在侧栏。授权中心关着时，有账号要重新登录、或者正从别处
   // 跳到了这一页，入口仍然出现
-  const globals = allGlobals.filter(
-    (item) =>
-      isViewListed(
-        previewDisabledFeatures
-          ? { disabledFeatures: previewDisabledFeatures }
-          : settings,
-        item.page,
-      ) ||
-      (item.page === "auth" && (authNeedsAttention || view === "auth")),
-  );
-
-  const isGlobalSelected = (page: GlobalPage) =>
-    view === page || (page === "skills" && view === "skillsDiscovery");
+  const navSettings = previewDisabledFeatures
+    ? { disabledFeatures: previewDisabledFeatures }
+    : settings;
+  const pageItem = (item: PageItem) => {
+    if (
+      !isViewListed(navSettings, item.page) &&
+      !(item.page === "auth" && (authNeedsAttention || view === "auth"))
+    ) {
+      return null;
+    }
+    return (
+      <NavItem
+        key={item.page}
+        collapsed={collapsed}
+        selected={
+          view === item.page ||
+          (item.page === "skills" && view === "skillsDiscovery")
+        }
+        icon={item.icon}
+        label={item.label}
+        trailing={item.trailing}
+        trailingLabel={item.trailingLabel}
+        alert={item.alert}
+        tourAnchor={`nav-${item.page}` as TourAnchor}
+        onClick={() => onSelectPage(item.page)}
+      />
+    );
+  };
+  const resources = [
+    pageItem({ page: "mcp", label: "MCP", icon: Server }),
+    pageItem({ page: "skills", label: t("nav.skills"), icon: SkillsIcon }),
+    pageItem({ page: "prompts", label: t("nav.prompts"), icon: BookOpen }),
+  ].filter(Boolean);
+  const sessions = pageItem({
+    page: "sessions",
+    label: t("nav.sessions"),
+    icon: History,
+  });
+  const sharedProviders = pageItem({
+    page: "sharedProviders",
+    label: t("nav.sharedProviders"),
+    icon: Server,
+  });
+  const auth = pageItem({
+    page: "auth",
+    label: t("nav.auth"),
+    icon: KeyRound,
+    alert: authNeedsAttention ? t("nav.authNeedsReauth") : undefined,
+  });
+  const gateway = isSettingsSectionListed(navSettings, "routing")
+    ? onOpenGateway
+    : undefined;
+  const usage = pageItem({
+    page: "usage",
+    label: t("nav.usage"),
+    icon: ChartColumn,
+    trailing: todayTrailing,
+    trailingLabel: todayText,
+  });
+  const plugins = pageItem({
+    page: "plugins",
+    label: t("nav.plugins"),
+    icon: Puzzle,
+  });
 
   return (
     <>
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-2 pt-0.5",
-          // 图标轨只有 72 宽，放不下滚动条
+          // 图标轨不留滚动条宽度。
           collapsed && "no-scrollbar",
         )}
       >
-        <div
-          role="group"
-          aria-label={t("nav.appsGroup")}
-          data-tour="apps"
-          className="flex shrink-0 flex-col"
-        >
-          {apps.map((app) => (
-            <AppNavItem
-              key={app}
-              app={app}
-              collapsed={collapsed}
-              selected={onAppPage && activeApp === app}
-              status={appStatus(app)}
-              onSelect={() => onSelectApp(app)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          "h-px shrink-0 bg-border",
-          collapsed ? "mx-auto my-1.5 w-rail-item" : "mx-4 mb-1.5 mt-0.5",
+        <NavItem
+          collapsed={collapsed}
+          selected={view === "apps"}
+          icon={LayoutGrid}
+          label={t("nav.agents")}
+          title={appsUpdateAvailable ? t("nav.appsHasUpdate") : undefined}
+          dot={appsUpdateAvailable}
+          tourAnchor="nav-apps"
+          onClick={() => onSelectPage("apps")}
+        />
+        {apps.length > 0 && (
+          <div
+            role="group"
+            aria-label={t("nav.appsGroup")}
+            data-tour="apps"
+            className="flex shrink-0 flex-col"
+          >
+            {apps.map((app) => (
+              <AppNavItem
+                key={app}
+                app={app}
+                collapsed={collapsed}
+                selected={onAppPage && activeApp === app}
+                status={appStatus(app)}
+                onSelect={() => onSelectApp(app)}
+              />
+            ))}
+          </div>
         )}
-      />
-
-      <div className="flex shrink-0 flex-col">
-        {globals.map((item) => (
-          <NavItem
-            key={item.page}
-            collapsed={collapsed}
-            selected={isGlobalSelected(item.page)}
-            icon={item.icon}
-            label={item.label}
-            trailing={item.trailing}
-            trailingLabel={item.trailingLabel}
-            alert={item.alert}
-            tourAnchor={`nav-${item.page}` as TourAnchor}
-            onClick={() => onSelectPage(item.page)}
-          />
-        ))}
+        {(sessions || resources.length > 0) && (
+          <NavGroup label={t("nav.myData")} collapsed={collapsed}>
+            {sessions}
+            {resources.length > 0 && (
+              <div
+                role="group"
+                aria-label={t("nav.resources")}
+                className="flex flex-col"
+              >
+                {!collapsed && (
+                  <span
+                    aria-hidden="true"
+                    className="px-4 pt-1 text-caption text-fg-3"
+                  >
+                    {t("nav.resources")}
+                  </span>
+                )}
+                {resources}
+              </div>
+            )}
+          </NavGroup>
+        )}
+        <NavGroup label={t("nav.myModels")} collapsed={collapsed}>
+          {sharedProviders}
+          {gateway && (
+            <NavItem
+              collapsed={collapsed}
+              selected={false}
+              icon={Network}
+              label={t("nav.gateway")}
+              onClick={gateway}
+            />
+          )}
+          {auth}
+        </NavGroup>
+        {usage && (
+          <NavGroup label={t("nav.observability")} collapsed={collapsed}>
+            {usage}
+          </NavGroup>
+        )}
+        {plugins && (
+          <NavGroup label={t("nav.extensions")} collapsed={collapsed}>
+            {plugins}
+          </NavGroup>
+        )}
       </div>
 
       {/* 和上面那条分隔线同样缩进、上下各留 6px，选中的最后一项不会贴着线 */}
@@ -377,29 +458,9 @@ function MainDirectory({
         )}
       />
 
-      <div
-        className={cn(
-          "flex shrink-0 pb-2",
-          // 收起时竖排，和上面全局项一样无间隙
-          collapsed ? "flex-col" : "gap-1 px-2",
-        )}
-      >
+      <div className="flex shrink-0 flex-col pb-2">
         <NavItem
           collapsed={collapsed}
-          compact={!collapsed}
-          selected={view === "apps"}
-          icon={LayoutGrid}
-          label={t("nav.apps")}
-          title={
-            appsUpdateAvailable ? t("nav.appsHasUpdate") : t("nav.appsTitle")
-          }
-          dot={appsUpdateAvailable}
-          tourAnchor="nav-apps"
-          onClick={() => onSelectPage("apps")}
-        />
-        <NavItem
-          collapsed={collapsed}
-          compact={!collapsed}
           selected={false}
           icon={Settings}
           label={t("nav.settings")}
@@ -411,6 +472,29 @@ function MainDirectory({
         />
       </div>
     </>
+  );
+}
+
+function NavGroup({
+  label,
+  collapsed,
+  children,
+}: {
+  label: string;
+  collapsed: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div role="group" aria-label={label} className="mt-2 flex shrink-0 flex-col">
+      {collapsed ? (
+        <div className="mx-auto mb-1 h-px w-rail-item bg-border" />
+      ) : (
+        <span aria-hidden="true" className="px-4 pb-1 text-badge text-fg-3">
+          {label}
+        </span>
+      )}
+      {children}
+    </div>
   );
 }
 
@@ -556,7 +640,6 @@ function AlertGlyph({ className }: { className?: string }) {
 
 function NavItem({
   collapsed,
-  compact = false,
   selected,
   icon: Icon,
   label,
@@ -571,8 +654,6 @@ function NavItem({
   onClick,
 }: {
   collapsed: boolean;
-  /** 底栏两格并排：宽度由父级平分 */
-  compact?: boolean;
   selected: boolean;
   icon: IconComponent;
   label: string;
@@ -664,7 +745,7 @@ function NavItem({
   return (
     <HoverTip
       content={hoverContent}
-      side={compact ? "top" : "right"}
+      side="right"
       disableHoverableContent
     >
       <button
@@ -674,9 +755,7 @@ function NavItem({
         aria-current={selected ? "page" : undefined}
         data-tour={tourAnchor}
         className={cn(
-          "flex h-nav-row shrink-0 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-subtle",
-          // 底栏两项按各自文字分宽度：「Apps」这类短词不必占满一半，长词（Optionen、Настройки）才放得下
-          compact ? "min-w-0 flex-auto shrink" : "mx-2 w-[184px]",
+          "mx-2 flex h-nav-row w-[184px] shrink-0 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-subtle",
           selected && "bg-selected font-medium hover:bg-selected",
         )}
       >

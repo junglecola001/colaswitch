@@ -16,7 +16,6 @@ import {
   ExternalLink,
   KeyRound,
   MoreHorizontal,
-  Plus,
   Search,
 } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -32,21 +31,18 @@ import {
 import { providersQueryOptions, useProvidersQuery } from "@/lib/query/queries";
 import { useSettingsQuery } from "@/lib/query/settings";
 import { proxyKeys } from "@/lib/query/proxy";
-import { piApi } from "@/lib/api/pi";
 import { providersApi } from "@/lib/api/providers";
 import { settingsApi } from "@/lib/api/settings";
-import type { AppId, AuthCenterTarget, ProviderSwitchEvent } from "@/lib/api";
+import type { AppId, ProviderSwitchEvent } from "@/lib/api";
 import {
   ENV_CHECK_APPS,
   checkAllEnvConflicts,
   checkEnvConflicts,
 } from "@/lib/api/env";
 import { useProviderActions } from "@/hooks/useProviderActions";
-import { planDuplicateSortOrder } from "@/hooks/useDragSort";
 import { useCopilotVscodeSyncNotifications } from "@/hooks/useCopilotVscodeSyncStatus";
-import { openclawKeys, useOpenClawHealth } from "@/hooks/useOpenClaw";
-import { hermesKeys, useOpenHermesWebUI } from "@/hooks/useHermes";
-import { zcodeKeys } from "@/hooks/useZcode";
+import { useOpenClawHealth } from "@/hooks/useOpenClaw";
+import { useOpenHermesWebUI } from "@/hooks/useHermes";
 import { hermesApi } from "@/lib/api/hermes";
 import type { ProviderEditorSave } from "@/lib/api/providers";
 import { useProxyStatus } from "@/hooks/useProxyStatus";
@@ -73,19 +69,15 @@ import {
 } from "@/utils/errorUtils";
 import { isTextEditableTarget } from "@/utils/domUtils";
 import { setZoom, stepZoom } from "@/lib/interfacePrefs";
-import { deepClone } from "@/utils/deepClone";
-import { isOfficialAccount } from "@/utils/providerCapabilities";
-import {
-  COPILOT_PROVIDER_ID_MAX,
-  normalizeCopilotProviderId,
-} from "@/config/copilotConfig";
 import { isLinux, isMac, isWindows } from "@/lib/platform";
 import {
   APP_STORAGE_KEY,
   appPageBelongsTo,
   isAppPage,
+  readPinnedAgents,
   readStoredView,
   sharedFeatureAppOf,
+  storePinnedAgents,
   storeView,
   type GlobalPage,
   type SettingsSection,
@@ -104,10 +96,6 @@ import { WindowControls } from "@/components/shell/WindowControls";
 import { APP_DISPLAY_NAME, AppGlyph } from "@/components/shell/AppGlyph";
 import { ProfileSwitcher } from "@/components/profiles/ProfileSwitcher";
 import { ProviderList } from "@/components/providers/ProviderList";
-import {
-  hasOpencodeDefinition,
-  isNativeOpencodeConfig,
-} from "@/components/providers/forms/helpers/opencodeFormUtils";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { OpenTerminalDialog } from "@/components/providers/OpenTerminalDialog";
 import { discardUnsavedChanges, hasUnsavedChanges } from "@/lib/unsavedChanges";
@@ -160,7 +148,6 @@ import {
 import { qoderEdition, qoderToolId } from "@/config/qoder";
 import { DesktopAppRestartHost } from "@/components/shell/DesktopAppRestartHost";
 import { EditProviderHost } from "@/components/providers/EditProviderHost";
-import { preloadOnIdle } from "@/lib/preloadOnIdle";
 import { useCreateEditProviderStore } from "@/components/providers/editProviderStore";
 import {
   APP_IDS,
@@ -171,11 +158,9 @@ import {
 
 // Keep the provider page and event listeners ready at startup. Editors, charts
 // and secondary pages are loaded when the user first opens them.
-const loadAddProviderDialog = () =>
-  import("@/components/providers/AddProviderDialog");
-const AddProviderDialog = lazy(() =>
-  loadAddProviderDialog().then((m) => ({
-    default: m.AddProviderDialog,
+const UniversalProviderPanel = lazy(() =>
+  import("@/components/universal/UniversalProviderPanel").then((m) => ({
+    default: m.UniversalProviderPanel,
   })),
 );
 const SettingsPage = lazy(() =>
@@ -263,6 +248,14 @@ function App() {
   const { hasUpdate } = useUpdate();
 
   const [activeApp, setActiveApp] = useState<AppId>(getInitialApp);
+  const [pinnedAgents, setPinnedAgents] = useState(readPinnedAgents);
+  useEffect(() => {
+    storePinnedAgents(pinnedAgents);
+  }, [pinnedAgents]);
+  const togglePinnedAgent = (app: AppId) =>
+    setPinnedAgents((pinned) =>
+      pinned.includes(app) ? pinned.filter((id) => id !== app) : [...pinned, app],
+    );
   const sharedFeatureApp = sharedFeatureAppOf(activeApp);
   const [currentView, setCurrentView] = useState<View>(readStoredView);
   const [settingsSection, setSettingsSection] =
@@ -275,22 +268,7 @@ function App() {
   const [promptsApp, setPromptsApp] = useState<AppId>(() =>
     appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude",
   );
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [hasOpenedAdd, setHasOpenedAdd] = useState(false);
-  const [authScrollTarget, setAuthScrollTarget] =
-    useState<AuthCenterTarget | null>(null);
-  useEffect(() => {
-    if (isAddOpen) setHasOpenedAdd(true);
-  }, [isAddOpen]);
-  useEffect(() => {
-    if (currentView !== "auth") {
-      setAuthScrollTarget(null);
-    }
-  }, [currentView]);
-  const handleOpenAuthCenter = useCallback((target: AuthCenterTarget) => {
-    setAuthScrollTarget(target);
-    setCurrentView("auth");
-  }, []);
+  const [catalogAddRequest, setCatalogAddRequest] = useState(0);
   // 供应商搜索面板：页头按钮和 ⌘F 都能打开；换应用或离开供应商页就收起
   const [providerSearchOpen, setProviderSearchOpen] = useState(false);
   const [connectionStatusSlot, setConnectionStatusSlot] =
@@ -300,13 +278,11 @@ function App() {
     setProviderSearchOpen(false);
   }, [activeApp, currentView]);
   // 供应商页顶部正在看的那格（直连 / 路由 / 聚合），由 SwitchModePanel 报上来。打开新增、
-  // 编辑时记下当时那格（新增记在 formModeView，编辑随供应商记进 editProviderStore），
-  // 表单按它选布局：在聚合那格打开就是聚合的简化表单。
+  // 编辑时沿用正在查看的连接模式。
   const [providerModeView, setProviderModeView] = useState<{
     app: AppId;
     view: AppMode;
   } | null>(null);
-  const [formModeView, setFormModeView] = useState<AppMode>();
   const handleProviderModeViewChange = useCallback(
     (app: AppId, view: AppMode) => setProviderModeView({ app, view }),
     [],
@@ -361,10 +337,12 @@ function App() {
   };
 
   useEffect(() => {
-    if (!visibleApps[activeApp]) {
-      setActiveApp(getFirstVisibleApp());
+    if (!isAppManaged(settingsData, activeApp)) {
+      const next = getFirstVisibleApp();
+      setActiveApp(next);
+      localStorage.setItem(APP_STORAGE_KEY, next);
     }
-  }, [visibleApps, activeApp]);
+  }, [settingsData, visibleApps, activeApp]);
 
   // 提示词、会话、插件页打开时选哪个应用：侧栏选中的那个（Claude Desktop 用 Claude Code 的），
   // 它没有这项功能就用 Claude Code；这两个都不行（没有这项功能，或者被停用了）就取侧栏里
@@ -432,8 +410,6 @@ function App() {
 
   // 正在编辑的供应商不放 App 的 state：开关编辑页时不让整个 App 和列表重渲染
   const editProviderStore = useCreateEditProviderStore();
-  // 新增页和编辑页共用的表单很大，启动后空闲时先拉好（编辑页在 EditProviderHost 里预取）
-  useEffect(() => preloadOnIdle(loadAddProviderDialog), []);
   const [usageProvider, setUsageProvider] = useState<Provider | null>(null);
   const [usageModalSession, setUsageModalSession] = useState(0);
   const openUsageScriptModal = useCallback((provider: Provider) => {
@@ -475,10 +451,6 @@ function App() {
   // 换了应用、新面板还没报上来时为 undefined：表单按应用实际生效的模式
   const currentModeView =
     providerModeView?.app === activeApp ? providerModeView.view : undefined;
-  const openAddProvider = (modeView: AppMode | undefined) => {
-    setFormModeView(modeView);
-    setIsAddOpen(true);
-  };
   const currentAppUsesProxy = modeAppId !== null;
   const isCurrentAppTakeoverActive = modeAppId
     ? takeoverStatus?.[modeAppId] || false
@@ -497,7 +469,6 @@ function App() {
   const { data: openclawHealthWarnings = [] } =
     useOpenClawHealth(isOpenClawView);
   const {
-    addProvider,
     updateProvider,
     switchProvider,
     deleteProvider,
@@ -1047,7 +1018,6 @@ function App() {
   // 添加 / 编辑 / 用量脚本面板只盖住内容区，侧栏还能点。离开当前页就把它们关掉：
   // 面板的 appId 跟着 activeApp 走，开着切应用会把 A 应用的供应商保存进 B 应用
   const closeProviderPanels = () => {
-    setIsAddOpen(false);
     editProviderStore.close();
     setUsageProvider(null);
   };
@@ -1087,9 +1057,11 @@ function App() {
     const back = settingsReturnViewRef.current;
     setCurrentView(isViewListed(settingsData, back) ? back : "providers");
   };
+  const exitSettingsRef = useRef(exitSettings);
+  exitSettingsRef.current = exitSettings;
 
   const selectApp = (app: AppId) => {
-    if (managementBusyRef.current) return;
+    if (managementBusyRef.current || !isAppManaged(settingsData, app)) return;
     if (confirmLeave(() => selectApp(app))) return;
     closeProviderPanels();
     setActiveApp(app);
@@ -1112,6 +1084,7 @@ function App() {
       // 提示词页默认选中侧栏里最后选的那个应用
       setPromptsApp(promptsHomeApp);
     }
+    if (page === "sharedProviders") setCatalogAddRequest(0);
     setCurrentView(page);
   };
   useTrayAppPageSeen(currentView === "providers" ? activeApp : null);
@@ -1122,10 +1095,14 @@ function App() {
         openSettings(navigation.section);
         return;
       }
-      if (!navigation.app) return;
+      if (!navigation.app || !isAppManaged(settingsData, navigation.app)) return;
+      if (navigation.intent === "add") {
+        closeProviderPanels();
+        setCurrentView("sharedProviders");
+        setCatalogAddRequest((request) => request + 1);
+        return;
+      }
       selectApp(navigation.app);
-      // 托盘先换应用：新应用那格还没报上来，按它实际生效的模式
-      if (navigation.intent === "add") openAddProvider(undefined);
       if (navigation.intent === "needsRoute" && navigation.providerId) {
         setTrayNeedsRoute({
           app: navigation.app,
@@ -1134,7 +1111,8 @@ function App() {
         });
       }
     };
-    if (managementBusyRef.current || !confirmLeave(navigate)) navigate();
+    if (managementBusyRef.current) return;
+    if (!confirmLeave(navigate)) navigate();
   });
 
   // 侧栏、⌘K 进用量统计、会话看全部应用；只有应用页 ⋯ 进来时带应用筛选
@@ -1193,7 +1171,7 @@ function App() {
         setCurrentView("skills");
       } else if (view === "settings") {
         event.preventDefault();
-        setCurrentView(settingsReturnViewRef.current);
+        exitSettingsRef.current();
       }
     };
 
@@ -1287,203 +1265,6 @@ function App() {
     setConfirmAction(null);
   };
 
-  const generateUniqueProviderCopyKey = (
-    originalKey: string,
-    existingKeys: string[],
-  ): string => {
-    const baseKey = `${originalKey}-copy`;
-
-    if (!existingKeys.includes(baseKey)) {
-      return baseKey;
-    }
-
-    let counter = 2;
-    while (existingKeys.includes(`${baseKey}-${counter}`)) {
-      counter++;
-    }
-    return `${baseKey}-${counter}`;
-  };
-
-  const handleDuplicateProvider = async (provider: Provider) => {
-    // CodeBuddy's provider key is the model id sent upstream and is locked in
-    // the editor, so a "-copy" key would be an unusable model. Cards hide the
-    // action; this guards any other caller.
-    if (activeApp === "codebuddy") return;
-    if (
-      activeApp === "opencode" &&
-      provider.category !== "omo" &&
-      provider.category !== "omo-slim"
-    ) {
-      // A copy gets a new ID, so it cannot inherit a built-in definition.
-      // Native V2 declarations name their package in `package`, not `npm`.
-      const isNative = isNativeOpencodeConfig(
-        JSON.stringify(provider.settingsConfig),
-        provider.meta?.opencodeConfigFormat,
-      );
-      if (
-        !hasOpencodeDefinition(
-          provider.settingsConfig,
-          isNative ? "package" : "npm",
-        )
-      ) {
-        toast.error(
-          t(
-            isNative
-              ? "opencode.duplicateRequiresNativeDefinition"
-              : "opencode.duplicateRequiresDefinition",
-          ),
-        );
-        return;
-      }
-    }
-
-    const { newSortIndex, updates: sortUpdates } = planDuplicateSortOrder(
-      provider,
-      providers,
-      i18n.language ?? "",
-    );
-
-    const duplicatedProvider: Omit<Provider, "id" | "createdAt"> & {
-      providerKey?: string;
-      addToLive?: boolean;
-    } = {
-      name: `${provider.name} copy`,
-      settingsConfig: deepClone(provider.settingsConfig),
-      websiteUrl: provider.websiteUrl,
-      category: provider.category,
-      sortIndex: newSortIndex, // 复制原 sortIndex + 1
-      meta: provider.meta ? deepClone(provider.meta) : undefined,
-      icon: provider.icon,
-      iconColor: provider.iconColor,
-    };
-
-    if (
-      activeApp === "opencode" ||
-      activeApp === "openclaw" ||
-      activeApp === "hermes" ||
-      activeApp === "zcode" ||
-      appHas(activeApp, "piFamily")
-    ) {
-      let liveProviderIds: string[] = [];
-      try {
-        liveProviderIds =
-          activeApp === "opencode"
-            ? await queryClient.ensureQueryData({
-                queryKey: ["opencodeLiveProviderIds"],
-                queryFn: () => providersApi.getOpenCodeLiveProviderIds(),
-              })
-            : activeApp === "openclaw"
-              ? await queryClient.ensureQueryData({
-                  queryKey: openclawKeys.liveProviderIds,
-                  queryFn: () => providersApi.getOpenClawLiveProviderIds(),
-                })
-              : activeApp === "hermes"
-                ? await queryClient.ensureQueryData({
-                    queryKey: hermesKeys.liveProviderIds,
-                    queryFn: () => providersApi.getHermesLiveProviderIds(),
-                  })
-                : activeApp === "zcode"
-                  ? await queryClient.ensureQueryData({
-                      queryKey: zcodeKeys.liveProviderIds,
-                      queryFn: () => providersApi.getZCodeLiveProviderIds(),
-                    })
-                  : (
-                      await queryClient.ensureQueryData({
-                        queryKey: [activeApp, "currentState"],
-                        queryFn: () => piApi.getCurrentState(activeApp),
-                      })
-                    ).enabledProviderIds;
-      } catch (error) {
-        console.error(
-          "[App] Failed to load live provider IDs for duplication",
-          error,
-        );
-        const errorMessage = extractErrorMessage(error);
-        toast.error(
-          t("provider.duplicateLiveIdsLoadFailed", {
-            defaultValue: "读取配置中的供应商标识失败，请先修复配置后再试",
-          }) + (errorMessage ? `: ${errorMessage}` : ""),
-        );
-        return;
-      }
-      const existingKeys = Array.from(
-        new Set([...Object.keys(providers), ...liveProviderIds]),
-      );
-      duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-        provider.id,
-        existingKeys,
-      );
-      duplicatedProvider.addToLive = false;
-    } else if (
-      activeApp === "mcode" ||
-      activeApp === "dsh" ||
-      activeApp === "kimi"
-    ) {
-      // The MCode list already includes its live custom nodes; the backend
-      // rejects a key that MCode itself owns.
-      duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-        provider.id,
-        Object.keys(providers),
-      );
-      if (activeApp === "kimi") {
-        const models = duplicatedProvider.settingsConfig.models ?? {};
-        duplicatedProvider.settingsConfig.models = Object.fromEntries(
-          Object.entries(models).map(([key, value]) => [
-            `${duplicatedProvider.providerKey}/${key.startsWith(`${provider.id}/`) ? key.slice(provider.id.length + 1) : key}`,
-            {
-              ...(value as Record<string, unknown>),
-              provider: duplicatedProvider.providerKey,
-            },
-          ]),
-        );
-        duplicatedProvider.addToLive = false;
-      }
-    } else if (activeApp === "workbuddy") {
-      // WorkBuddy model IDs are unique across models.json, so a copy that kept
-      // the same models would collide; keep it out of the file until edited.
-      duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-        provider.id,
-        Object.keys(providers),
-      );
-      duplicatedProvider.addToLive = false;
-    } else if (activeApp === "agy") {
-      // Copy the launch profile without switching the global agy login.
-      duplicatedProvider.addToLive = false;
-    } else if (activeApp === "copilot") {
-      // 自带模型卡的 id 就是 providers.json 里的供应商名，副本另起一个；官方卡仍用随机 id。
-      // 副本都先不写进 providers.json（官方卡本来就不写）
-      if (!isOfficialAccount(activeApp, provider)) {
-        // 后端要求供应商名不超过 64 个字符：给「-copy-N」留出位置再截断
-        const base =
-          normalizeCopilotProviderId(provider.id).slice(
-            0,
-            COPILOT_PROVIDER_ID_MAX - "-copy-999".length,
-          ) || "copilot";
-        duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-          base,
-          Object.keys(providers),
-        );
-      }
-      duplicatedProvider.addToLive = false;
-    }
-
-    if (sortUpdates.length > 0) {
-      try {
-        await providersApi.updateSortOrder(sortUpdates, activeApp);
-      } catch (error) {
-        console.error("[App] Failed to update sort order", error);
-        toast.error(
-          t("provider.sortUpdateFailed", {
-            defaultValue: "排序更新失败",
-          }),
-        );
-        return; // 如果排序更新失败，不继续添加
-      }
-    }
-
-    await addProvider(duplicatedProvider);
-  };
-
   const confirmActionMessage = useMemo(() => {
     if (!confirmAction) return "";
 
@@ -1529,18 +1310,25 @@ function App() {
 
   const handleHideActiveApp = async () => {
     const visibleCount = Object.values(visibleApps).filter(Boolean).length;
-    if (visibleCount <= 1) return;
+    const hiddenApp = activeApp;
+    if (visibleCount <= 1 || !visibleApps[hiddenApp]) return;
     try {
       const current = await settingsApi.get();
       // 以盘上的 visibleApps 为底：界面用的那份把停用的应用也算成 false，写回去就成了「隐藏」
-      await settingsApi.save({
+      const nextSettings = {
         ...current,
         visibleApps: {
           ...DEFAULT_VISIBLE_APPS,
           ...current.visibleApps,
-          [activeApp]: false,
+          [hiddenApp]: false,
         },
-      });
+      };
+      await settingsApi.save(nextSettings);
+      const nextVisible = resolveVisibleApps(nextSettings);
+      const next = orderAppIds(nextSettings.appOrder).find((app) => nextVisible[app]);
+      if (next) {
+        setActiveApp((app) => (app === hiddenApp ? next : app));
+      }
       await queryClient.invalidateQueries({ queryKey: ["settings"] });
     } catch (error) {
       toast.error(
@@ -1606,7 +1394,9 @@ function App() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          disabled={Object.values(visibleApps).filter(Boolean).length <= 1}
+          disabled={
+            !visibleApps[activeApp] || Object.values(visibleApps).filter(Boolean).length <= 1
+          }
           onSelect={() => void handleHideActiveApp()}
         >
           {t("appPage.hideFromSidebar")}
@@ -1689,11 +1479,9 @@ function App() {
             <Button
               variant="solid"
               size="regular"
-              data-tour="add-provider"
-              onClick={() => openAddProvider(currentModeView)}
+              onClick={() => openPage("sharedProviders")}
             >
-              <Plus className="h-4 w-4" />
-              {t("provider.addProvider")}
+              {t("nav.sharedProviders")}
             </Button>
           )}
           {currentView === "hermesMemory" && (
@@ -1751,7 +1539,6 @@ function App() {
       editProviderStore.open(provider, currentModeView),
     onDelete: (provider: Provider) =>
       setConfirmAction({ provider, action: "delete" }),
-    onDuplicate: handleDuplicateProvider,
     onConfigureUsage: openUsageScriptModal,
     onOpenWebsite: handleOpenWebsite,
     onOpenTerminal:
@@ -1762,7 +1549,7 @@ function App() {
       activeApp === "copilot"
         ? setTerminalProvider
         : undefined,
-    onCreate: () => openAddProvider(currentModeView),
+    onCreate: () => openPage("sharedProviders"),
     searchOpen: providerSearchOpen,
     onSearchOpenChange: setProviderSearchOpen,
   };
@@ -1921,6 +1708,25 @@ function App() {
     // 功能关着：上面的 effect 马上会切回供应商页，这一帧不挂载它的页面（不发它的请求）
     if (!isViewAvailable(settingsData, currentView)) return null;
     switch (currentView) {
+      case "sharedProviders":
+        return (
+          <>
+            <AppPageHeader title={t("nav.sharedProviders")} />
+            <div
+              id="main-content"
+              className="min-h-0 flex-1 overflow-y-auto scroll-stable"
+            >
+              <div className="px-6 pb-10 pt-4">
+                <UniversalProviderPanel
+                  catalogOnly
+                  addRequest={catalogAddRequest}
+                  onAddRequestHandled={() => setCatalogAddRequest(0)}
+                  onManageAgents={() => openPage("apps")}
+                />
+              </div>
+            </div>
+          </>
+        );
       case "usage":
         return (
           <UsagePage
@@ -1949,13 +1755,7 @@ function App() {
               }
               actions={
                 <div className="inline-flex items-center gap-1.5">
-                  <AuthSectionsControl
-                    onHideSection={(target) => {
-                      setAuthScrollTarget((prev) =>
-                        prev === target ? null : prev,
-                      );
-                    }}
-                  />
+                  <AuthSectionsControl />
                   <span data-tour="auth-refresh" className="inline-flex">
                     <RefreshAllQuotaButton />
                   </span>
@@ -1967,10 +1767,7 @@ function App() {
               className="min-h-0 flex-1 overflow-y-auto scroll-stable"
             >
               <div className="px-6 pb-10 pt-4">
-                <AuthCenterPanel
-                  authScrollTarget={authScrollTarget}
-                  showIntro={false}
-                />
+                <AuthCenterPanel showIntro={false} />
               </div>
             </div>
           </>
@@ -2025,7 +1822,15 @@ function App() {
           />
         );
       case "apps":
-        return <AppsPage />;
+        return (
+          <AppsPage
+            onOpenAgent={selectApp}
+            onOpenAgentConfig={(app) => openSettings("appConfig", app)}
+            onOpenSharedProviders={() => openPage("sharedProviders")}
+            pinnedAgents={pinnedAgents}
+            onTogglePinnedAgent={togglePinnedAgent}
+          />
+        );
       default:
         return null;
     }
@@ -2038,7 +1843,7 @@ function App() {
           section={shownSettingsSection}
           appConfigScrollTarget={appConfigScrollTarget}
           onImportSuccess={handleImportSuccess}
-          onOpenApps={() => setCurrentView("apps")}
+          onOpenApps={() => openPage("apps")}
           onOpenApp={selectApp}
         />
       );
@@ -2055,10 +1860,12 @@ function App() {
           activeApp={activeApp}
           view={currentView}
           visibleApps={sidebarApps}
+          pinnedAgents={pinnedAgents}
           previewDisabledFeatures={setupPreview?.disabledFeatures}
           settingsSection={shownSettingsSection}
           onSelectApp={selectApp}
           onSelectPage={openPageFromNav}
+          onOpenGateway={() => openSettings("routing")}
           onSelectSettingsSection={(section) => {
             setAppConfigScrollTarget(undefined);
             setSettingsSection(section);
@@ -2114,17 +1921,6 @@ function App() {
       </div>
 
       <Suspense fallback={null}>
-        {(isAddOpen || hasOpenedAdd) && (
-          <AddProviderDialog
-            open={isAddOpen}
-            onOpenChange={setIsAddOpen}
-            appId={activeApp}
-            onSubmit={addProvider}
-            modeView={formModeView}
-            onOpenAuthCenter={handleOpenAuthCenter}
-          />
-        )}
-
         <EditProviderHost
           store={editProviderStore}
           appId={activeApp}

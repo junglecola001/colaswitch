@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { DEFAULT_VISIBLE_APPS, orderAppIds } from "@/config/appConfig";
@@ -44,6 +44,8 @@ const renderSidebar = (
   visibleApps: VisibleApps = DEFAULT_VISIBLE_APPS,
   previewDisabledFeatures?: string[],
   view: View = "providers",
+  pinnedAgents = APP_IDS,
+  onSelectPage = vi.fn(),
 ) => {
   const client = createTestQueryClient();
   client.setQueryDefaults(["settings"], { staleTime: Infinity });
@@ -54,10 +56,12 @@ const renderSidebar = (
         activeApp="claude"
         view={view}
         visibleApps={visibleApps}
+        pinnedAgents={pinnedAgents}
         previewDisabledFeatures={previewDisabledFeatures}
         settingsSection="general"
         onSelectApp={vi.fn()}
-        onSelectPage={vi.fn()}
+        onSelectPage={onSelectPage}
+        onOpenGateway={vi.fn()}
         onSelectSettingsSection={vi.fn()}
         onExitSettings={vi.fn()}
       />
@@ -103,7 +107,10 @@ describe("Sidebar app ordering", () => {
       ...baseOrder.filter((id) => installedMap[id]),
       ...baseOrder.filter((id) => !installedMap[id]),
     ];
-    expect(renderedIds).toEqual(expectedOrder);
+    expect(renderedIds).toEqual([
+      "claude",
+      ...expectedOrder.filter((app) => app !== "claude"),
+    ]);
   });
 
   it("drops the local routing page from the settings list while routing is off", () => {
@@ -135,7 +142,10 @@ describe("Sidebar app ordering", () => {
           ?.getAttribute("data-app-glyph"),
       );
 
-    expect(renderedIds).toEqual(orderAppIds(appOrder));
+    expect(renderedIds).toEqual([
+      "claude",
+      ...orderAppIds(appOrder).filter((app) => app !== "claude"),
+    ]);
   });
 
   it("reactively re-orders an already mounted Sidebar when writeInstalledAppsCache updates", () => {
@@ -152,21 +162,48 @@ describe("Sidebar app ordering", () => {
             ?.getAttribute("data-app-glyph"),
         );
 
-    expect(getIds()).toEqual(orderAppIds(appOrder));
+    const baseOrder = orderAppIds(appOrder);
+    expect(getIds()).toEqual([
+      "claude",
+      ...baseOrder.filter((app) => app !== "claude"),
+    ]);
 
     const installedMap = Object.fromEntries(
-      APP_IDS.map((id) => [id, id === "claude"]),
+      APP_IDS.map((id) => [id, id === "codex"]),
     ) as Record<(typeof APP_IDS)[number], boolean>;
 
     act(() => {
       writeInstalledAppsCache(installedMap);
     });
 
-    const baseOrder = orderAppIds(appOrder);
     expect(getIds()).toEqual([
       "claude",
-      ...baseOrder.filter((id) => id !== "claude"),
+      "codex",
+      ...baseOrder.filter((id) => id !== "claude" && id !== "codex"),
     ]);
+  });
+
+  it("shows only the current Agent and visible pins, and opens the central provider catalog", () => {
+    const select = vi.fn();
+    renderSidebar(
+      {},
+      { ...DEFAULT_VISIBLE_APPS, gemini: false },
+      undefined,
+      "apps",
+      ["codex", "gemini"],
+      select,
+    );
+    const apps = within(screen.getByRole("group", { name: "nav.appsGroup" }));
+    expect(apps.getAllByRole("button")).toHaveLength(2);
+    expect(apps.getByRole("button", { name: "Claude Code" })).toBeVisible();
+    expect(apps.getByRole("button", { name: "Codex" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "nav.agents" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const models = within(screen.getByRole("group", { name: "nav.myModels" }));
+    fireEvent.click(models.getByRole("button", { name: "nav.sharedProviders" }));
+    expect(select).toHaveBeenCalledWith("sharedProviders");
   });
 
   it("follows the unsaved feature choices of the first-run tour", () => {

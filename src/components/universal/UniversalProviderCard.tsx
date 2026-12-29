@@ -9,7 +9,8 @@ interface UniversalProviderCardProps {
   provider: UniversalProvider;
   onEdit: (provider: UniversalProvider) => void;
   onDelete: (id: string) => void;
-  onSync: (id: string) => void;
+  onSync?: (id: string) => void;
+  onManageAgents?: () => void;
   onDuplicate: (provider: UniversalProvider) => void;
 }
 
@@ -18,6 +19,7 @@ export function UniversalProviderCard({
   onEdit,
   onDelete,
   onSync,
+  onManageAgents,
   onDuplicate,
 }: UniversalProviderCardProps) {
   const { t } = useTranslation();
@@ -45,7 +47,7 @@ export function UniversalProviderCard({
 
         {/* 操作按钮 */}
         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-          <HoverTip
+          {onSync && <HoverTip
             content={t("universalProvider.sync", {
               defaultValue: "同步到应用",
             })}
@@ -61,7 +63,7 @@ export function UniversalProviderCard({
             >
               <RefreshCw className="h-4 w-4" />
             </Button>
-          </HoverTip>
+          </HoverTip>}
           <HoverTip
             content={t("universalProvider.duplicate", { defaultValue: "复制" })}
           >
@@ -88,7 +90,7 @@ export function UniversalProviderCard({
               <Edit2 className="h-4 w-4" />
             </Button>
           </HoverTip>
-          <HoverTip content={t("common.delete", { defaultValue: "删除" })}>
+          {(!onManageAgents || enabledApps.length === 0) && <HoverTip content={t("common.delete", { defaultValue: "删除" })}>
             <Button
               variant="ghost"
               size="icon"
@@ -98,8 +100,13 @@ export function UniversalProviderCard({
             >
               <Trash2 className="h-4 w-4" />
             </Button>
-          </HoverTip>
+          </HoverTip>}
         </div>
+        {onManageAgents && (
+          <Button variant="neutral" size="compact" onClick={onManageAgents}>
+            {t("sharedCatalog.manageAgents")}
+          </Button>
+        )}
       </div>
 
       {/* 配置信息 */}
