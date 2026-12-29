@@ -51,7 +51,7 @@ Claude Code、Claude Desktop、Codex、Gemini CLI、Grok Build、OpenCode、Open
 
 ## 获取与构建
 
-推送到 `main` 或 `colaswitch-dev` 后，GitHub Actions 会分别运行 CI 检查和 ColaSwitch Build。CI 执行适用的类型检查与测试，Build 在 Ubuntu、Windows 和 macOS 编译并上传 Actions artifact。也可以在 [ColaSwitch Build](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml) 页面手动运行构建。
+向 `main` 提 PR 或推送到 `main` 后，GitHub Actions CI 会自动运行适用的类型检查与测试。需要生成桌面编译产物时，在 [ColaSwitch Build](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml) 页面手动运行工作流，选择分支后启动 Ubuntu、Windows 和 macOS 构建，并下载对应的 Actions artifact。
 
 项目基于 Tauri、React、TypeScript 和 Rust。
 

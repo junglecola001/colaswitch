@@ -9,7 +9,7 @@
 - 已创建 `colaswitch-dev` 分支，基于上游提交 `82c9908`。
 - 已将包、Rust crate、Tauri 窗口和静态页面名称改为 ColaSwitch。
 - 已保留 `.cc-switch` 配置目录、`CC_SWITCH_*` 环境变量和 `ccswitch://` 协议，并额外注册 `colaswitch://`。
-- GitHub Actions 包含自动 CI 和桌面构建。CI 在 `main` 推送与 PR 上按改动运行检查，桌面构建在 `main` 与 `colaswitch-dev` 推送时编译，也支持手动触发。
+- GitHub Actions 分为自动 CI 和手动桌面构建。CI 在向 `main` 提 PR、推送 `main`、定时或手动运行时按改动执行检查。桌面构建仅手动启动。
 - 已登记两份 Agent 清单。完整 CCS 20 项和 Magpie 103 项清单继续以 [plan.md](../../plan.md) 第 3 节为单一排期来源。
 - README 已调整为中文项目介绍并使用 CCS 上游界面图作为占位。后续工作入口见根目录的 [HANDOFF.md](../../HANDOFF.md)。
 

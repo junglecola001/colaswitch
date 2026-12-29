@@ -1,10 +1,6 @@
 name: ColaSwitch Build
 
 on:
-  push:
-    branches:
-      - main
-      - colaswitch-dev
   workflow_dispatch:
 
 permissions:

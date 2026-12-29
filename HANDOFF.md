@@ -30,9 +30,9 @@
 
 ## 验证与编译约定
 
-用户要求本机不运行 typecheck、测试或编译任务。`.github/workflows/ci.yml` 在推送 `main` 或 `colaswitch-dev`、针对这两个分支创建 PR、定时以及手动运行时执行适用的检查。它是开发提交的自动验证入口。
+用户要求本机不运行 typecheck、测试或编译任务。`.github/workflows/ci.yml` 在向 `main` 提 PR、推送 `main`、定时以及手动运行时执行适用的检查。开发功能时从 `colaswitch-dev` 向 `main` 提 PR，让 CI 验证改动。
 
-`.github/workflows/colaswitch-build.yml` 在推送 `main` 或 `colaswitch-dev` 时运行，也可通过 `workflow_dispatch` 手动启动。它负责在 Ubuntu、Windows 和 macOS 编译并上传 Actions artifact。
+`.github/workflows/colaswitch-build.yml` 仅通过 `workflow_dispatch` 手动启动，负责在 Ubuntu、Windows 和 macOS 编译并上传 Actions artifact。需要下载桌面二进制时再运行，平时开发提交不触发重复构建。
 
 改动完成后检查 GitHub Actions 状态和日志，遇到失败应修复 workflow 或代码，再由 GitHub Actions 重跑。批次 1 的界面验收仍按 `plan.md` 覆盖展开、折叠、窄窗、深浅主题、键盘焦点、选中态、重启恢复、旧页面路径、应用切换和托盘入口。
 
