@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "CC Switch",
+  "productName": "ColaSwitch",
   "version": "4.0.64",
   "identifier": "com.ccswitch.desktop",
   "build": {
@@ -36,12 +36,12 @@
     "active": true,
     "targets": "all",
     "createUpdaterArtifacts": true,
-    "publisher": "CC Switch",
-    "homepage": "https://ccswitch.io",
+    "publisher": "ColaSwitch",
+    "homepage": "https://github.com/junglecola001/colaswitch",
     "copyright": "Copyright (c) 2025-2026 Jason Young",
     "category": "DeveloperTool",
     "shortDescription": "All-in-One Assistant for Claude Code, Codex, Gemini CLI & more AI coding tools",
-    "longDescription": "CC Switch is an All-in-One Assistant for Claude Code, Codex, Gemini CLI & more AI coding tools.",
+    "longDescription": "ColaSwitch is an all-in-one assistant for Claude Code, Codex, Gemini CLI and more AI coding tools.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -61,14 +61,14 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["ccswitch"]
+        "schemes": ["ccswitch", "colaswitch"]
       }
     },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM4MDI4QzlBNTczOTI4RTMKUldUaktEbFhtb3dDeUM5US9kT0FmdGR5Ti9vQzcwa2dTMlpibDVDUmQ2M0VGTzVOWnd0SGpFVlEK",
       "endpoints": [
         "https://dl.ccswitch.io/latest.json",
-        "https://github.com/farion1231/cc-switch/releases/latest/download/latest.json"
+        "https://github.com/junglecola001/colaswitch/releases/latest/download/latest.json"
       ]
     }
   }

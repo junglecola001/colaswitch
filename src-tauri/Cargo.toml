@@ -1,24 +1,24 @@
 [package]
-name = "cc-switch"
+name = "colaswitch"
 version = "4.0.64"
-description = "All-in-One Assistant for Claude Code, Codex, Gemini CLI & more AI coding tools"
+description = "ColaSwitch, an all-in-one assistant for Claude Code, Codex, Gemini CLI and more AI coding tools"
 authors = ["Jason Young"]
 license = "MIT"
-repository = "https://github.com/farion1231/cc-switch"
+repository = "https://github.com/junglecola001/colaswitch"
 edition = "2021"
 rust-version = "1.85.0"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
-name = "cc_switch_lib"
+name = "colaswitch_lib"
 # 只出 rlib：模板里的 staticlib / cdylib 只给 Tauri 移动端（iOS / Android）用，本项目只发桌面版。
 # 带着它们每次构建（含 cargo test）都要多链一个 dylib、多写约 1 GB 的 .a 再复制一份到 target/。
 crate-type = ["rlib"]
 doctest = false
 
 [[bin]]
-name = "cc-switch"
+name = "colaswitch"
 path = "src/main.rs"
 # main.rs 仅负责启动入口（0 个单元测试）；关闭 test 目标避免 cargo test / nextest 多编多链一个测试二进制。
 test = false
@@ -183,7 +183,7 @@ strip = "symbols"
 # 主 crate（含它展开的 tokio / serde 等泛型代码）按最小体积编译，依赖库仍用上面的 "s"。
 # 12-26 本机基准：二进制小约两成；流式转换每个增量多不到 1 微秒，隐私过滤慢约两成
 # （1.2 MB 的请求多 1.6 毫秒），格式转换、日志导入、用量查询没有可见变化。
-[profile.release.package.cc-switch]
+[profile.release.package.colaswitch]
 opt-level = "z"
 
 [dev-dependencies]

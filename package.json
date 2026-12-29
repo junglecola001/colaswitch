@@ -1,7 +1,7 @@
 {
-  "name": "cc-switch",
+  "name": "colaswitch",
   "version": "4.0.64",
-  "description": "All-in-One Assistant for Claude Code, Codex, Gemini CLI & more AI coding tools",
+  "description": "ColaSwitch, an all-in-one assistant for Claude Code, Codex, Gemini CLI and more AI coding tools",
   "type": "module",
   "scripts": {
     "dev": "pnpm tauri dev",
