@@ -4012,7 +4012,9 @@
     "openAgent": "開啟 {{name}} 的供應商",
     "openConfig": "開啟 {{name}} 的設定",
     "pin": "將 {{name}} 固定到側欄",
-    "unpin": "從側欄取消固定 {{name}}"
+    "unpin": "從側欄取消固定 {{name}}",
+    "enableTakeover": "讓 {{name}} 接管到本機代理",
+    "disableTakeover": "恢復 {{name}} 的直連"
   },
   "sharedCatalog": {
     "description": "在這裡統一新增供應商。在 Agents 中選擇供應商與模型，並管理本機代理接管。請確認閘道支援所選 Agent 的協定。",

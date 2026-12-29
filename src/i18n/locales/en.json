@@ -4012,7 +4012,9 @@
     "openAgent": "Open {{name}} providers",
     "openConfig": "Open {{name}} configuration",
     "pin": "Pin {{name}} to the sidebar",
-    "unpin": "Unpin {{name}} from the sidebar"
+    "unpin": "Unpin {{name}} from the sidebar",
+    "enableTakeover": "Route {{name}} through the local proxy",
+    "disableTakeover": "Restore {{name}} to direct connection"
   },
   "sharedCatalog": {
     "description": "Add providers here. Choose a provider and model in Agents, where you can also manage the local proxy connection. Only use gateways that support the selected Agent's protocol.",

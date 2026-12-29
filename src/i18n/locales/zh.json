@@ -4012,7 +4012,9 @@
     "openAgent": "打开 {{name}} 的供应商",
     "openConfig": "打开 {{name}} 的配置",
     "pin": "将 {{name}} 固定到侧栏",
-    "unpin": "从侧栏取消固定 {{name}}"
+    "unpin": "从侧栏取消固定 {{name}}",
+    "enableTakeover": "让 {{name}} 接管到本地代理",
+    "disableTakeover": "恢复 {{name}} 的直连"
   },
   "sharedCatalog": {
     "description": "在这里统一添加供应商。在 Agents 中选择供应商和模型，并管理本地代理接管。请确认网关支持所选 Agent 的协议。",

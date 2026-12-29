@@ -74,6 +74,7 @@ import {
   useWorkbuddyStatus,
 } from "@/hooks/useAppDisplayOrder";
 import { useSettings } from "@/hooks/useSettings";
+import { useProxyStatus } from "@/hooks/useProxyStatus";
 import { toast } from "@/lib/toast";
 import { extractErrorMessage } from "@/utils/errorUtils";
 import { qoderEdition, qoderToolId, type QoderEdition } from "@/config/qoder";
@@ -210,6 +211,9 @@ const AgentDirectoryContext = createContext<
   AppsPageProps & {
     settings?: Settings | null;
     onAssign?: (app: SharedAssignmentApp) => void;
+    takeoverStatus?: Partial<Record<AppId, boolean>>;
+    onToggleTakeover?: (app: AppId, enabled: boolean) => void;
+    takeoverPending?: boolean;
   }
 >({});
 
@@ -254,6 +258,11 @@ export function AppsPage(directory: AppsPageProps = {}) {
   const [assigningAgent, setAssigningAgent] =
     useState<SharedAssignmentApp | null>(null);
   const appModes = useAppModes(Boolean(directory.onOpenAgent));
+  const {
+    takeoverStatus,
+    setTakeoverForApp,
+    isPending: takeoverPending,
+  } = useProxyStatus();
   const [expanded, setExpanded] = useState<Partial<Record<ToolName, boolean>>>(
     {},
   );
@@ -965,6 +974,11 @@ export function AppsPage(directory: AppsPageProps = {}) {
         ...directory,
         settings,
         onAssign: directory.onOpenSharedProviders ? setAssigningAgent : undefined,
+        takeoverStatus,
+        takeoverPending,
+        onToggleTakeover: (app, enabled) => {
+          void setTakeoverForApp({ appType: app, enabled });
+        },
       }}
     >
       <AppPageHeader
@@ -1367,6 +1381,13 @@ function AppRow({
   });
   const configLabel = t("agentDirectory.openConfig", { name: displayName });
   const assignmentLabel = t("sharedCatalog.assignTo", { name: displayName });
+  const canTakeover = appHas(app, "routeMode");
+  const takeoverLabel = t(
+    directory.takeoverStatus?.[app]
+      ? "agentDirectory.disableTakeover"
+      : "agentDirectory.enableTakeover",
+    { name: displayName },
+  );
   return (
     <div
       data-tool-row={app}
@@ -1388,7 +1409,7 @@ function AppRow({
           <GripVertical className="h-4 w-4" />
         </button>
       )}
-      <div className={cn(APP_ROW_GRID, "min-h-10")}>
+        <div className={cn(APP_ROW_GRID, "min-h-10")}>
         <div className="flex min-w-0 items-center gap-4">
           <AppGlyph
             app={app}
@@ -1464,7 +1485,22 @@ function AppRow({
         >
           {action}
         </div>
-        <div className="flex justify-end">{visibility}</div>
+        <div className="flex items-center justify-end gap-2">
+          {directory.onToggleTakeover && canTakeover && managed && (
+            <HoverTip content={takeoverLabel}>
+              <Switch
+                size="sm"
+                checked={directory.takeoverStatus?.[app] ?? false}
+                disabled={directory.takeoverPending}
+                onCheckedChange={(enabled) =>
+                  directory.onToggleTakeover?.(app, enabled)
+                }
+                aria-label={takeoverLabel}
+              />
+            </HoverTip>
+          )}
+          {visibility}
+        </div>
         <div className="flex justify-end">{menu}</div>
       </div>
       {footer && <div className="ms-9 mt-2">{footer}</div>}
