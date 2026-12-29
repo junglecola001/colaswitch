@@ -24,7 +24,7 @@ jobs:
         os:
           - ubuntu-22.04
           - windows-2025
-          - macos-14
+          - macos-13
 
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
