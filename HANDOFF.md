@@ -19,7 +19,7 @@
 
 ## 从哪里开始
 
-从 [plan.md](../../plan.md) 第 2 节和第 6 节的「批次 1 · 侧栏」开始。先查阅 `src/lib/navigation.ts`、当前侧栏组件、页面状态持久化、深链、托盘切换和设置搜索的路由引用，再以低风险方式迁移导航结构。实现范围按计划第 2 节的分组和访问顺序，沿用现有 CCS 设计系统与主体页面。
+从 [plan.md](plan.md) 第 2 节和第 6 节的「批次 1 · 侧栏」开始。先查阅 `src/lib/navigation.ts`、当前侧栏组件、页面状态持久化、深链、托盘切换和设置搜索的路由引用，再以低风险方式迁移导航结构。实现范围按计划第 2 节的分组和访问顺序，沿用现有 CCS 设计系统与主体页面。
 
 开始批次 1 前，完成以下基线检查：
 
@@ -30,11 +30,9 @@
 
 ## 验证与编译约定
 
-用户明确要求项目编译由 GitHub Actions 完成，不在本机编译。推送到 `main` 或 `colaswitch-dev` 会运行 `.github/workflows/colaswitch-build.yml`，工作流当前目标平台为 Ubuntu 22.04、Windows 2025 和 macOS 13，Rust 固定为 1.95。产物以 Actions artifact 上传。
+用户要求项目由 GitHub Actions 编译，不在本机编译。`.github/workflows/colaswitch-build.yml` 在推送 `main` 或 `colaswitch-dev` 时编译 Ubuntu、Windows 和 macOS 版本，并上传 Actions artifact。GitHub Actions 保持可用。已经取消的旧运行不会自动恢复，后续提交或手动触发可开启新运行。
 
-最近一次观测到的运行 `52544849276` 中 Linux 和 Windows 编译、产物上传成功。macOS runner 任务最终被取消，未完成验证。不要把该次运行记为三平台通过。后续应再次触发或推送后观察三平台结果。
-
-批次 1 还应按 `plan.md` 的检查要求覆盖展开、折叠、窄窗、深浅主题、键盘焦点、选中态、重启恢复、旧页面路径、应用切换和托盘入口。更改 Rust 或前端后，可在 GitHub Actions 增加或接入类型检查、单元测试与 Rust 测试任务，但仍遵循不在本机编译的要求。
+仓库现有 CCS CI、发布和维护 workflow 也保留。改动完成后检查 Actions 状态和日志，遇到失败应修复 workflow 或代码，再由 GitHub Actions 重跑。批次 1 的界面验收仍按 `plan.md` 覆盖展开、折叠、窄窗、深浅主题、键盘焦点、选中态、重启恢复、旧页面路径、应用切换和托盘入口。
 
 ## 维护边界
 

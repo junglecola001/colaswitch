@@ -2,49 +2,69 @@
 
 # ColaSwitch
 
-### Manage AI coding agents, providers, MCP servers, skills, and prompts from one desktop app
+### 一个桌面应用，管理 AI 编程 Agent、供应商与开发资源
 
-**Switch provider configurations in one place and keep your agent setup organized across Claude Code, Codex, Gemini CLI, and more.**
+**集中管理 Claude Code、Codex、Gemini CLI 等工具的模型供应商，并管理 MCP、Skills 和提示词。**
 
-[![Build](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml/badge.svg)](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/junglecola001/colaswitch/releases)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202-orange.svg)](https://tauri.app/)
 [![License](https://img.shields.io/github/license/junglecola001/colaswitch)](LICENSE)
+[![GitHub Actions](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml/badge.svg)](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml)
 
-**[Features](#features) · [Supported agents](#supported-agents) · [Download](#download) · [Development plan](#development-plan) · [Upstream](#upstream) · [License](#license)**
+[开发计划](plan.md) · [交接文档](HANDOFF.md) · [上游 CC Switch](https://github.com/farion1231/cc-switch)
 
 </div>
 
-## Features
+## 功能
 
-- **Provider management** — Save provider configurations and switch the active provider for supported agents.
-- **Local gateway** — Route compatible agent requests through a local proxy and use the provider and routing features already available in the CCS foundation.
-- **MCP, skills, and prompts** — Manage supported resources alongside agent configurations.
-- **Usage and request history** — Review recorded usage and request details from the desktop app.
-- **Desktop integration** — Use the native Windows, macOS, and Linux app with tray access and deep links.
+- 管理多个模型供应商，并为支持的 Agent 切换当前配置。
+- 通过本地代理使用现有网关、路由和请求记录能力。
+- 管理 MCP 服务、Skills 和提示词等开发资源。
+- 从桌面应用和系统托盘访问常用配置。
+- 支持 Windows、macOS 和 Linux。
 
-ColaSwitch is built from the existing [CC Switch](https://github.com/farion1231/cc-switch) application. The shared-provider workflow, expanded agent adapters, live routing view, reversible redaction, routing groups, and other planned additions are described in the [development plan](plan.md) and are delivered in separate batches.
+ColaSwitch 基于 [CC Switch](https://github.com/farion1231/cc-switch) 现有代码继续开发。共享供应商、扩展 Agent 接入、实时路由、可逆脱敏和路由组等新增能力按[开发计划](plan.md)分批实现。
 
-## Supported agents
+## 界面预览
 
-The CCS baseline includes the following agent integrations. Availability and configuration options vary by platform and by the agent's own configuration model.
+以下截图来自 CCS 上游，用作 ColaSwitch 界面图占位。后续将替换为 ColaSwitch 实际截图。
 
-Claude Code · Claude Desktop · Codex · Gemini CLI · Grok Build · OpenCode · OpenClaw · Hermes · Pi · MiniMax Code · Kimi Code · DeepSeek Harness · Antigravity · Oh My Pi · GitHub Copilot CLI · WorkBuddy · CodeBuddy CLI · ZCode · Qoder CLI · Step Code
+### 主界面
 
-The planned compatibility matrix includes additional clients and variants. See [plan.md](plan.md) for the full lists and verification criteria.
+![CC Switch 主界面占位图](assets/screenshots/main-zh.png)
 
-## Download
+### 添加供应商
 
-Open [GitHub Actions](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml), choose a successful **ColaSwitch Build** run, and download the artifact for your operating system. Each artifact contains the compiled application binary.
+![CC Switch 添加供应商占位图](assets/screenshots/add-zh.png)
 
-## Development plan
+### 应用管理
 
-ColaSwitch is developed from the CCS codebase and follows the staged plan in [plan.md](plan.md). The first work batches establish the navigation and agent-adapter foundations before introducing shared providers and gateway capabilities.
+![CC Switch 应用管理占位图](assets/release-notes/v4.0.0/apps-zh.png)
 
-## Upstream
+## 支持的 Agent
 
-ColaSwitch is a fork of [CC Switch](https://github.com/farion1231/cc-switch), using upstream commit [`82c99086785510d6e2eb9800a7b1908b73dac3a2`](https://github.com/farion1231/cc-switch/tree/82c99086785510d6e2eb9800a7b1908b73dac3a2) as its starting point. The application retains the `.cc-switch` data directory and the `ccswitch://` deep-link scheme for compatibility with existing CCS data and links.
+CCS 基线包含以下应用的集成。不同应用的可配置方式和平台支持各有差异。
 
-## License
+Claude Code、Claude Desktop、Codex、Gemini CLI、Grok Build、OpenCode、OpenClaw、Hermes、Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Antigravity、Oh My Pi、GitHub Copilot CLI、WorkBuddy、CodeBuddy CLI、ZCode、Qoder CLI、Step Code。
 
-ColaSwitch continues development under the upstream project's MIT license and copyright notices. See [LICENSE](LICENSE).
+更完整的 CCS 与 Magpie 客户端清单和逐项验收要求见[开发计划第 3 节](plan.md)。
+
+## 获取与构建
+
+推送到 `main` 或 `colaswitch-dev` 后，[GitHub Actions](https://github.com/junglecola001/colaswitch/actions/workflows/colaswitch-build.yml) 会在 Ubuntu、Windows 和 macOS 上编译项目，并把各平台的编译产物上传为 Actions artifact。打开成功的工作流运行记录即可下载产物。
+
+项目基于 Tauri、React、TypeScript 和 Rust。
+
+## 数据兼容
+
+ColaSwitch 沿用 CCS 的 `.cc-switch` 本地数据目录和 `ccswitch://` 深链接，并新增 `colaswitch://` 协议。
+
+## 开发计划
+
+ColaSwitch 以 CCS 既有实现为基础，按批次扩展导航、Agent 适配、共享供应商、网关与授权、实时路由、可逆脱敏、路由组和资源管理。详细方案与验收标准见 [plan.md](plan.md)。
+
+## 上游与许可证
+
+本项目基于 [CC Switch](https://github.com/farion1231/cc-switch) 二次开发，起始提交为 [`82c99086785510d6e2eb9800a7b1908b73dac3a2`](https://github.com/farion1231/cc-switch/tree/82c99086785510d6e2eb9800a7b1908b73dac3a2)。
+
+项目遵循上游 MIT 许可证和版权声明，详见 [LICENSE](LICENSE)。
