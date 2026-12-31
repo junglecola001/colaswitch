@@ -93,12 +93,7 @@ fn run_hook(script: &Path, payload: &str) -> (Option<i32>, String) {
     let command = command_for(script);
     let mut shell = if cfg!(windows) {
         let mut shell = Command::new("powershell");
-        shell.args([
-            "-NoLogo",
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-        ]);
+        shell.args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]);
         shell.env("CCSWITCH_HOOK_SCRIPT", script);
         shell.arg(
             "$path = $env:CCSWITCH_HOOK_SCRIPT; if (Test-Path -LiteralPath $path) { [Console]::In.ReadToEnd() | & $path }",
