@@ -96,7 +96,7 @@ fn run_hook(script: &Path, payload: &str) -> (Option<i32>, String) {
         shell.args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]);
         shell.env("CCSWITCH_HOOK_SCRIPT", script);
         shell.arg(
-            "$path = $env:CCSWITCH_HOOK_SCRIPT; if (Test-Path -LiteralPath $path) { [Console]::In.ReadToEnd() | & $path }",
+            "$path = $env:CCSWITCH_HOOK_SCRIPT; if (Test-Path -LiteralPath $path) { & $path }",
         );
         shell
     } else {
