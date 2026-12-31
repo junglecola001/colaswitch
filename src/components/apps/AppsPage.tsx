@@ -252,8 +252,8 @@ function formatCheckedAt(timestamp: number, locale: string): string {
  */
 export function AppsPage(directory: AppsPageProps = {}) {
   const { t, i18n } = useTranslation();
-  const [directoryTab, setDirectoryTab] = useState<"workspace" | "clients">(() =>
-    directory.onOpenAgent ? "workspace" : "clients",
+  const [directoryTab, setDirectoryTab] = useState<"workspace" | "clients">(
+    () => (directory.onOpenAgent ? "workspace" : "clients"),
   );
   const [search, setSearch] = useState("");
   const [installationFilter, setInstallationFilter] = useState("all");
@@ -1009,7 +1009,9 @@ export function AppsPage(directory: AppsPageProps = {}) {
       value={{
         ...directory,
         settings,
-        onAssign: directory.onOpenSharedProviders ? setAssigningAgent : undefined,
+        onAssign: directory.onOpenSharedProviders
+          ? setAssigningAgent
+          : undefined,
       }}
     >
       <AppPageHeader
@@ -1174,9 +1176,15 @@ export function AppsPage(directory: AppsPageProps = {}) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t("agentDirectory.allInstallations")}</SelectItem>
-                <SelectItem value="installed">{t("agentDirectory.installed")}</SelectItem>
-                <SelectItem value="notInstalled">{t("agentDirectory.notInstalled")}</SelectItem>
+                <SelectItem value="all">
+                  {t("agentDirectory.allInstallations")}
+                </SelectItem>
+                <SelectItem value="installed">
+                  {t("agentDirectory.installed")}
+                </SelectItem>
+                <SelectItem value="notInstalled">
+                  {t("agentDirectory.notInstalled")}
+                </SelectItem>
               </SelectContent>
             </Select>
             {directory.onOpenAgent && (
@@ -1188,8 +1196,12 @@ export function AppsPage(directory: AppsPageProps = {}) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">{t("agentDirectory.allModes")}</SelectItem>
-                  <SelectItem value="direct">{t("mode.names.direct")}</SelectItem>
+                  <SelectItem value="all">
+                    {t("agentDirectory.allModes")}
+                  </SelectItem>
+                  <SelectItem value="direct">
+                    {t("mode.names.direct")}
+                  </SelectItem>
                   <SelectItem value="route">{t("mode.names.route")}</SelectItem>
                   <SelectItem value="stack">{t("mode.names.stack")}</SelectItem>
                 </SelectContent>
@@ -1448,7 +1460,7 @@ function AppRow({
           <GripVertical className="h-4 w-4" />
         </button>
       )}
-        <div className={cn(APP_ROW_GRID, "min-h-10")}>
+      <div className={cn(APP_ROW_GRID, "min-h-10")}>
         <div className="flex min-w-0 items-center gap-4">
           <AppGlyph
             app={app}
@@ -1462,7 +1474,9 @@ function AppRow({
                 <button
                   type="button"
                   className="flex min-w-0 items-center gap-1.5 rounded-control text-start hover:underline focus-visible:outline-ring"
-                  aria-label={t("agentDirectory.openAgent", { name: displayName })}
+                  aria-label={t("agentDirectory.openAgent", {
+                    name: displayName,
+                  })}
                   onClick={() => directory.onOpenAgent?.(app)}
                 >
                   {name}
@@ -1483,19 +1497,21 @@ function AppRow({
                   </Button>
                 </HoverTip>
               )}
-              {directory.onAssign && managed && supportsSharedAssignment(app) && (
-                <HoverTip content={assignmentLabel}>
-                  <Button
-                    variant="quiet"
-                    size="icon-compact"
-                    className="size-6 shrink-0"
-                    aria-label={assignmentLabel}
-                    onClick={() => directory.onAssign?.(app)}
-                  >
-                    <Link2 className="size-3.5" />
-                  </Button>
-                </HoverTip>
-              )}
+              {directory.onAssign &&
+                managed &&
+                supportsSharedAssignment(app) && (
+                  <HoverTip content={assignmentLabel}>
+                    <Button
+                      variant="quiet"
+                      size="icon-compact"
+                      className="size-6 shrink-0"
+                      aria-label={assignmentLabel}
+                      onClick={() => directory.onAssign?.(app)}
+                    >
+                      <Link2 className="size-3.5" />
+                    </Button>
+                  </HoverTip>
+                )}
               {directory.onTogglePinnedAgent && managed && (
                 <HoverTip content={pinLabel}>
                   <Button

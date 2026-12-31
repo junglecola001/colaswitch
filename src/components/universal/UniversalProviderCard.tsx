@@ -93,9 +93,7 @@ export function UniversalProviderCard({
             </Button>
           </HoverTip>
           {(!onManageAgents || enabledApps.length === 0) && (
-            <HoverTip
-              content={t("common.delete", { defaultValue: "删除" })}
-            >
+            <HoverTip content={t("common.delete", { defaultValue: "删除" })}>
               <Button
                 variant="ghost"
                 size="icon"

@@ -12,12 +12,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import { invoke } from "@tauri-apps/api/core";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ExternalLink,
-  KeyRound,
-  MoreHorizontal,
-  Search,
-} from "lucide-react";
+import { ExternalLink, KeyRound, MoreHorizontal, Search } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Provider, VisibleApps } from "@/types";
 import { KNOWN_APP_TYPES, type AppTypeFilter } from "@/types/usage";
@@ -267,7 +262,9 @@ function App() {
   }, [pinnedAgents]);
   const togglePinnedAgent = (app: AppId) =>
     setPinnedAgents((pinned) =>
-      pinned.includes(app) ? pinned.filter((id) => id !== app) : [...pinned, app],
+      pinned.includes(app)
+        ? pinned.filter((id) => id !== app)
+        : [...pinned, app],
     );
   const sharedFeatureApp = sharedFeatureAppOf(activeApp);
   const [currentView, setCurrentView] = useState<View>(readStoredView);
@@ -1109,7 +1106,8 @@ function App() {
         openSettings(navigation.section);
         return;
       }
-      if (!navigation.app || !isAppManaged(settingsData, navigation.app)) return;
+      if (!navigation.app || !isAppManaged(settingsData, navigation.app))
+        return;
       if (navigation.intent === "add") {
         closeProviderPanels();
         setCurrentView("sharedProviders");
@@ -1525,7 +1523,9 @@ function App() {
       };
       await settingsApi.save(nextSettings);
       const nextVisible = resolveVisibleApps(nextSettings);
-      const next = orderAppIds(nextSettings.appOrder).find((app) => nextVisible[app]);
+      const next = orderAppIds(nextSettings.appOrder).find(
+        (app) => nextVisible[app],
+      );
       if (next) {
         setActiveApp((app) => (app === hiddenApp ? next : app));
       }
@@ -1595,7 +1595,8 @@ function App() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={
-            !visibleApps[activeApp] || Object.values(visibleApps).filter(Boolean).length <= 1
+            !visibleApps[activeApp] ||
+            Object.values(visibleApps).filter(Boolean).length <= 1
           }
           onSelect={() => void handleHideActiveApp()}
         >

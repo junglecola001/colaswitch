@@ -252,7 +252,7 @@ describe("ProviderList Component", () => {
       name: "provider.importCurrent",
     });
     const addButton = screen.getByRole("button", {
-      name: "provider.addProvider",
+      name: "sharedCatalog.openProviders",
     });
     for (const button of [importButton, addButton]) {
       expect(button.className).toContain("border-border-strong");
@@ -1187,8 +1187,8 @@ describe("ProviderList Component", () => {
     expect(await screen.findByText("pi.empty.title")).toBeInTheDocument();
     expect(providerCardRenderSpy).not.toHaveBeenCalled();
     expect(
-      screen.queryByRole("button", { name: "provider.addProvider" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "sharedCatalog.openProviders" }),
+    ).toBeInTheDocument();
   });
 
   it("does not expose proxy or failover actions on Pi provider cards", async () => {
@@ -1541,8 +1541,8 @@ describe("ProviderList Component", () => {
       screen.queryByRole("button", { name: "provider.importCurrent" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "provider.addProvider" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "sharedCatalog.openProviders" }),
+    ).toBeInTheDocument();
   });
 
   it("does not tell MiniMax Code users to click a missing import button", async () => {
@@ -1569,7 +1569,7 @@ describe("ProviderList Component", () => {
       screen.queryByRole("button", { name: "provider.importCurrent" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "provider.addProvider" }),
+      screen.getByRole("button", { name: "sharedCatalog.openProviders" }),
     ).toBeInTheDocument();
   });
 
@@ -1622,7 +1622,9 @@ describe("ProviderList Component", () => {
     );
 
     expect(
-      await screen.findByRole("button", { name: "provider.addProvider" }),
+      await screen.findByRole("button", {
+        name: "sharedCatalog.openProviders",
+      }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("dsh-account-card")).not.toBeInTheDocument();
   });

@@ -20,6 +20,7 @@ import {
 } from "../msw/state";
 import { emitTauriEvent } from "../msw/tauriMocks";
 import { server } from "../msw/server";
+import { APP_IDS } from "@/config/appSpecs";
 
 const toastSuccessMock = vi.fn();
 const toastErrorMock = vi.fn();
@@ -254,6 +255,7 @@ describe("App integration with MSW", () => {
     windowMocks.onScaleChanged.mockImplementation(listen);
     localStorage.removeItem("cc-switch-last-view");
     localStorage.removeItem("cc-switch-last-app");
+    localStorage.setItem("colaswitch-pinned-agents", JSON.stringify(APP_IDS));
   });
 
   it("covers basic provider flows via real hooks", async () => {
@@ -324,7 +326,7 @@ describe("App integration with MSW", () => {
       expect(screen.getByTestId("provider-list")).toBeInTheDocument(),
     );
     fireEvent.click(sidebarApp("Qoder CLI"));
-    // Qoder 现在用通用的页头、新增对话框和供应商列表（这里都是替身）
+    // Qoder 的通用页头跳转到共享目录，再从目录内打开新增表单。
     await waitFor(() =>
       expect(
         document.querySelector("#content-area header")?.textContent,
@@ -335,13 +337,19 @@ describe("App integration with MSW", () => {
     ) as HTMLElement;
     fireEvent.click(
       within(header).getByRole("button", {
-        name: /^(添加供应商|provider.addProvider|Add provider)$/,
+        name: "nav.sharedProviders",
         hidden: true,
       }),
     );
-    expect(
-      await screen.findByTestId("add-provider-dialog"),
-    ).toBeInTheDocument();
+    const addCatalogProvider = await waitFor(() => {
+      const button = document.querySelector<HTMLButtonElement>(
+        '[data-tour="add-provider"]',
+      );
+      expect(button).not.toBeNull();
+      return button!;
+    });
+    fireEvent.click(addCatalogProvider);
+    expect(await screen.findByText("选择预设类型")).toBeInTheDocument();
   }, 15_000);
 
   it("refreshes the route pointer when the proxy fails over to another provider", async () => {

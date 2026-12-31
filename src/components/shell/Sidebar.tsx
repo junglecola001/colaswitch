@@ -247,14 +247,13 @@ function MainDirectory({
   const { orderedApps } = useAppDisplayOrder(settings, i18n?.language);
   // 当前 Agent 总在前面，其余快捷项沿用目录顺序。
   const shortcutVisible = (app: AppId) =>
-    visibleApps[app] || (pinnedAgents.includes(app) && isAppManaged(settings, app));
+    visibleApps[app] ||
+    (pinnedAgents.includes(app) && isAppManaged(settings, app));
   const apps = [
     ...(shortcutVisible(activeApp) ? [activeApp] : []),
     ...orderedApps.filter(
       (app) =>
-        app !== activeApp &&
-        shortcutVisible(app) &&
-        pinnedAgents.includes(app),
+        app !== activeApp && shortcutVisible(app) && pinnedAgents.includes(app),
     ),
   ];
   const onAppPage = isAppPage(view);
@@ -485,7 +484,11 @@ function NavGroup({
   children: React.ReactNode;
 }) {
   return (
-    <div role="group" aria-label={label} className="mt-2 flex shrink-0 flex-col">
+    <div
+      role="group"
+      aria-label={label}
+      className="mt-2 flex shrink-0 flex-col"
+    >
       {collapsed ? (
         <div className="mx-auto mb-1 h-px w-rail-item bg-border" />
       ) : (
@@ -743,11 +746,7 @@ function NavItem({
         ? accessibleName
         : undefined;
   return (
-    <HoverTip
-      content={hoverContent}
-      side="right"
-      disableHoverableContent
-    >
+    <HoverTip content={hoverContent} side="right" disableHoverableContent>
       <button
         type="button"
         onClick={onClick}

@@ -225,7 +225,10 @@ export function UniversalProviderPanel({
         duplicated.models = {};
       }
       try {
-        await universalProvidersApi.upsert(duplicated, catalogOnly || undefined);
+        await universalProvidersApi.upsert(
+          duplicated,
+          catalogOnly || undefined,
+        );
       } catch (error) {
         console.error("Failed to duplicate universal provider:", error);
         toast.error(

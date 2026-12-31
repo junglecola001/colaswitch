@@ -93,7 +93,7 @@ fn run_hook(script: &Path, payload: &str) -> (Option<i32>, String) {
     let command = command_for(script);
     let mut shell = if cfg!(windows) {
         let mut shell = Command::new("powershell");
-        shell.args(["-NoProfile", "-NonInteractive", "-Command"]);
+        shell.args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]);
         shell.arg(format!("$input | & {{ $input | {command} }}"));
         shell
     } else {

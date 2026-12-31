@@ -72,10 +72,12 @@ const renderSidebar = (
 describe("Sidebar app ordering", () => {
   beforeEach(() => {
     localStorage.setItem("cc-switch-sidebar-collapsed", "false");
+    localStorage.setItem("colaswitch-pinned-agents", JSON.stringify(APP_IDS));
   });
 
   afterEach(() => {
     localStorage.removeItem("cc-switch-sidebar-collapsed");
+    localStorage.removeItem("colaswitch-pinned-agents");
     auth.needsAttention = false;
   });
 
@@ -200,18 +202,20 @@ describe("Sidebar app ordering", () => {
       select,
     );
     const apps = within(screen.getByRole("group", { name: "nav.appsGroup" }));
-    expect(apps.getAllByRole("button")).toHaveLength(3);
+    expect(apps.getAllByRole("button")).toHaveLength(2);
     expect(apps.getByRole("button", { name: "Claude Code" })).toBeVisible();
-    expect(
-      apps.getByRole("button", { name: "Claude Desktop" }),
-    ).toBeVisible();
     expect(apps.getByRole("button", { name: "Codex" })).toBeVisible();
+    expect(
+      apps.queryByRole("button", { name: "Claude Desktop" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "nav.agents" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     const models = within(screen.getByRole("group", { name: "nav.myModels" }));
-    fireEvent.click(models.getByRole("button", { name: "nav.sharedProviders" }));
+    fireEvent.click(
+      models.getByRole("button", { name: "nav.sharedProviders" }),
+    );
     expect(select).toHaveBeenCalledWith("sharedProviders");
   });
 

@@ -114,8 +114,8 @@ export function AgentWorkspace({
             ? (modeView.directProviderId ??
               providerData[app]?.currentProviderId ??
               "")
-            : modeView.routeProviderId ?? ""
-          : providerData[app]?.currentProviderId ?? "";
+            : (modeView.routeProviderId ?? "")
+          : (providerData[app]?.currentProviderId ?? "");
         const connected = modeView?.attached ?? takeoverStatus?.[app] ?? false;
         const needsRepair = Boolean(
           modeView && mode !== "direct" && !modeView.attached,
@@ -195,9 +195,7 @@ export function AgentWorkspace({
     <div className="mb-2 mt-5 flex items-center gap-2 px-1 first:mt-0">
       {icon}
       <h2 className="m-0 text-body font-semibold text-fg-1">{label}</h2>
-      <span
-        className="rounded-full bg-subtle px-2 py-0.5 text-caption tabular-nums text-fg-2"
-      >
+      <span className="rounded-full bg-subtle px-2 py-0.5 text-caption tabular-nums text-fg-2">
         {count}
       </span>
     </div>
@@ -288,13 +286,9 @@ export function AgentWorkspace({
                 />
               </div>
 
-              <div
-                className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
-              >
+              <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="relative min-w-0 flex-1 lg:max-w-md">
-                  <Search
-                    className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-3"
-                  />
+                  <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-3" />
                   <Input
                     className="ps-9"
                     type="search"
@@ -309,11 +303,13 @@ export function AgentWorkspace({
                   role="group"
                   aria-label={t("agentWorkspace.filterLabel")}
                 >
-                  {([
-                    ["all", "agentWorkspace.filterAll"],
-                    ["connected", "agentWorkspace.filterConnected"],
-                    ["attention", "agentWorkspace.filterAttention"],
-                  ] as const).map(([value, labelKey]) => (
+                  {(
+                    [
+                      ["all", "agentWorkspace.filterAll"],
+                      ["connected", "agentWorkspace.filterConnected"],
+                      ["attention", "agentWorkspace.filterAttention"],
+                    ] as const
+                  ).map(([value, labelKey]) => (
                     <Button
                       key={value}
                       variant="quiet"
@@ -394,9 +390,7 @@ export function AgentWorkspace({
                   </WorkspaceFold>
                 )}
                 {noResults && (
-                  <div
-                    className="rounded-panel border border-dashed border-border-strong bg-surface px-5 py-10 text-center"
-                  >
+                  <div className="rounded-panel border border-dashed border-border-strong bg-surface px-5 py-10 text-center">
                     <CircleHelp className="mx-auto size-5 text-fg-3" />
                     <p className="mt-2 text-body text-fg-2">
                       {t("agentWorkspace.noResults")}
@@ -474,15 +468,11 @@ function WorkspaceFold({
           <ChevronDown className="size-4 text-fg-3" />
         )}
         <span className="font-medium text-fg-1">{title}</span>
-        <span
-          className="rounded-full bg-subtle px-2 py-0.5 text-caption tabular-nums text-fg-2"
-        >
+        <span className="rounded-full bg-subtle px-2 py-0.5 text-caption tabular-nums text-fg-2">
           {count}
         </span>
         <span className="ms-auto text-caption text-fg-3">
-          {open
-            ? t("agentWorkspace.hideGroup")
-            : t("agentWorkspace.showGroup")}
+          {open ? t("agentWorkspace.hideGroup") : t("agentWorkspace.showGroup")}
         </span>
       </button>
       {open && <div className="border-t border-border p-3">{children}</div>}
@@ -586,7 +576,9 @@ function AgentWorkspaceCard({
             )}
           </div>
           <div className="mt-2 grid gap-x-5 gap-y-1 text-caption text-fg-2 sm:grid-cols-[auto_minmax(0,1fr)]">
-            <span className="text-fg-3">{t("agentWorkspace.connectionTarget")}</span>
+            <span className="text-fg-3">
+              {t("agentWorkspace.connectionTarget")}
+            </span>
             <span className="min-w-0 truncate" title={providerValue}>
               {providerValue}
             </span>
@@ -603,14 +595,12 @@ function AgentWorkspaceCard({
                 row.providerLoading ||
                 row.providerCount === 0
               }
-              aria-label={
-                t(
-                  row.connected
-                    ? "agentDirectory.disableTakeover"
-                    : "agentDirectory.enableTakeover",
-                  { name: displayName },
-                )
-              }
+              aria-label={t(
+                row.connected
+                  ? "agentDirectory.disableTakeover"
+                  : "agentDirectory.enableTakeover",
+                { name: displayName },
+              )}
               onCheckedChange={(enabled) =>
                 onToggleTakeover(row.app, enabled, row.mode === "stack")
               }
@@ -652,18 +642,18 @@ function AgentWorkspaceCard({
         !row.providerLoading &&
         row.providerCount === 0 &&
         !row.needsRepair && (
-        <div className="mx-4 mb-3 flex flex-wrap items-center gap-2 rounded-control border border-warning-border bg-warning-soft px-3 py-2 text-caption text-warning-text">
-          <AlertTriangle className="size-3.5 shrink-0" />
-          <span className="flex-1">{t("agentWorkspace.noProviderHint")}</span>
-          <Button
-            variant="neutral"
-            size="compact"
-            onClick={() => onOpenConnection(row.app)}
-          >
-            {t("agentWorkspace.manageConnection")}
-          </Button>
-        </div>
-      )}
+          <div className="mx-4 mb-3 flex flex-wrap items-center gap-2 rounded-control border border-warning-border bg-warning-soft px-3 py-2 text-caption text-warning-text">
+            <AlertTriangle className="size-3.5 shrink-0" />
+            <span className="flex-1">{t("agentWorkspace.noProviderHint")}</span>
+            <Button
+              variant="neutral"
+              size="compact"
+              onClick={() => onOpenConnection(row.app)}
+            >
+              {t("agentWorkspace.manageConnection")}
+            </Button>
+          </div>
+        )}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
         <Button
@@ -688,12 +678,10 @@ function AgentWorkspaceCard({
           variant="quiet"
           size="icon-compact"
           className="size-7"
-          aria-label={
-            t(
-              pinned ? "agentDirectory.unpin" : "agentDirectory.pin",
-              { name: displayName },
-            )
-          }
+          aria-label={t(
+            pinned ? "agentDirectory.unpin" : "agentDirectory.pin",
+            { name: displayName },
+          )}
           onClick={() => onTogglePinned(row.app)}
         >
           {pinned ? (

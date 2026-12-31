@@ -55,7 +55,12 @@ export type TourAnchor =
   | "auth-toggles"
   | "auth-refresh";
 
-export type TourPage = "providers" | "apps" | "sharedProviders" | "usage" | "auth";
+export type TourPage =
+  | "providers"
+  | "apps"
+  | "sharedProviders"
+  | "usage"
+  | "auth";
 
 interface TourTarget {
   /** 要圈出来的元素组：每个子数组圈成一个独立亮框（避免合并后误圈中间的其他按钮） */
