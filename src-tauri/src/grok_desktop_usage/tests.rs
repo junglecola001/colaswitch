@@ -97,11 +97,12 @@ fn run_hook(script: &Path, payload: &str) -> (Option<i32>, String) {
             "-NoLogo",
             "-NoProfile",
             "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
+            "-Command",
         ]);
-        shell.arg(script);
+        shell.env("CCSWITCH_HOOK_SCRIPT", script);
+        shell.arg(
+            "$path = $env:CCSWITCH_HOOK_SCRIPT; if (Test-Path -LiteralPath $path) { [Console]::In.ReadToEnd() | & $path }",
+        );
         shell
     } else {
         let mut shell = Command::new("sh");
