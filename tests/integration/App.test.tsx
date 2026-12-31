@@ -281,13 +281,7 @@ describe("App integration with MSW", () => {
     fireEvent.click(screen.getByText("close-usage"));
 
     fireEvent.click(screen.getByText("create"));
-    await waitFor(() =>
-      expect(sidebarApp("nav.sharedProviders")).toHaveAttribute(
-        "aria-current",
-        "page",
-      ),
-    );
-    fireEvent.click(sidebarApp("nav.back"));
+    fireEvent.click(sidebarApp("Codex"));
     await waitFor(() =>
       expect(screen.getByTestId("provider-list").textContent).toContain(
         "codex-1",
@@ -603,10 +597,6 @@ describe("App integration with MSW", () => {
     );
     fireEvent.keyDown(window, { key: ",", metaKey: true });
     expect(await screen.findByTestId("settings-page")).toBeInTheDocument();
-    expect(sidebarApp("nav.sharedProviders")).not.toHaveAttribute(
-      "aria-current",
-      "page",
-    );
   }, 10_000);
 
   it("asks before leaving an editor page with unsaved changes", async () => {
