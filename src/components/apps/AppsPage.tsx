@@ -105,6 +105,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AppPageHeader } from "@/components/shell/AppPageHeader";
+import { AgentWorkspace } from "./AgentWorkspace";
 import {
   APP_DISPLAY_NAME,
   AppGlyph,
@@ -246,12 +247,14 @@ function formatCheckedAt(timestamp: number, locale: string): string {
 }
 
 /**
- * 「应用」页（v7）：每个应用一行 = 安装状态 / 版本 + 安装 / 升级 + 启用开关 + 「⋯」菜单（卸载）。
- * 停用一个应用：它从界面和托盘消失，后端也不再读写它的客户端文件（`settingsApi.setAppManaged`）。
- * 应用页头菜单里的「在侧栏隐藏」是另一回事：只影响界面，配置照常同步。
+ * Agent workspace is the default view. Client installation, lifecycle and visibility controls
+ * remain in the secondary client-management view so they do not compete with connection actions.
  */
 export function AppsPage(directory: AppsPageProps = {}) {
   const { t, i18n } = useTranslation();
+  const [directoryTab, setDirectoryTab] = useState<"workspace" | "clients">(() =>
+    directory.onOpenAgent ? "workspace" : "clients",
+  );
   const [search, setSearch] = useState("");
   const [installationFilter, setInstallationFilter] = useState("all");
   const [modeFilter, setModeFilter] = useState("all");
@@ -968,6 +971,39 @@ export function AppsPage(directory: AppsPageProps = {}) {
       />
     );
 
+  if (directoryTab === "workspace") {
+    return (
+      <AgentWorkspace
+        orderedApps={orderedApps}
+        installedStatus={installedStatus}
+        installedStatusReady={hasInstalledGrouping}
+        settings={settings}
+        pinnedAgents={directory.pinnedAgents ?? []}
+        takeoverStatus={takeoverStatus}
+        takeoverPending={takeoverPending}
+        onOpenConnection={(app) => directory.onOpenAgent?.(app)}
+        onOpenAppConfig={(app) => directory.onOpenAgentConfig?.(app)}
+        onTogglePinned={(app) => directory.onTogglePinnedAgent?.(app)}
+        onToggleTakeover={(app, enabled, stack) => {
+          void setTakeoverForApp({ appType: app, enabled, stack });
+        }}
+        onOpenClientManagement={() => setDirectoryTab("clients")}
+        onCheckStatus={() => {
+          void Promise.all([
+            tools.checkForUpdates(),
+            refreshClaudeDesktop(),
+            refreshOfficialClaude(),
+            refreshWorkBuddy(),
+            refetchAgyDesktopStatus(),
+            refetchDshDesktopStatus(),
+            refetchOpencodeDesktopStatus(),
+            refetchGrokBuildDesktopStatus(),
+          ]);
+        }}
+      />
+    );
+  }
+
   return (
     <AgentDirectoryContext.Provider
       value={{
@@ -983,7 +1019,8 @@ export function AppsPage(directory: AppsPageProps = {}) {
     >
       <AppPageHeader
         icon={<LayoutGrid className="h-5 w-5" strokeWidth={1.5} />}
-        title={t("nav.agents")}
+        title={t("appsPage.helpTitle")}
+        subtitle={t("nav.agents")}
         titleExtra={
           <HelpTip title={t("appsPage.helpTitle")}>
             {t("appsPage.helpBody")}
@@ -991,6 +1028,14 @@ export function AppsPage(directory: AppsPageProps = {}) {
         }
         actions={
           <div data-tour="apps-actions" className="flex items-center gap-2">
+            <Button
+              variant="quiet"
+              size="compact"
+              onClick={() => setDirectoryTab("workspace")}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              {t("agentWorkspace.backToWorkspace")}
+            </Button>
             <span className="whitespace-nowrap text-caption text-fg-3">
               {lastChecked}
             </span>

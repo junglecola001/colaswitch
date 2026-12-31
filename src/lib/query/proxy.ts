@@ -94,6 +94,26 @@ export function useAppModes(enabled = true): Partial<Record<AppId, AppMode>> {
   });
 }
 
+/** 应用的完整连接状态：模式、路由目标、直连目标和客户端文件是否已接管。 */
+export function useAppModeViews(
+  enabled = true,
+): Partial<Record<AppId, AppModeView>> {
+  return useQueries({
+    queries: ROUTE_MODE_APP_IDS.map((app) => ({
+      queryKey: ["providers", app, "mode"],
+      queryFn: () => proxyApi.getAppMode(app),
+      enabled,
+      staleTime: 30_000,
+    })),
+    combine: (results): Partial<Record<AppId, AppModeView>> =>
+      Object.fromEntries(
+        results.flatMap((result, index) =>
+          result.data ? [[ROUTE_MODE_APP_IDS[index], result.data]] : [],
+        ),
+      ),
+  });
+}
+
 function combineAppModes(
   results: { data?: AppModeView }[],
 ): Partial<Record<AppId, AppMode>> {
