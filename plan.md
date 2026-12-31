@@ -176,7 +176,7 @@
 
 **CI 交接（2026-12-31）。** run [52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157) 对 `b88c84dcb` 发现 LocaleParity、前端断言、格式与测试 crate 名问题。修复先后提交为 `3a4d9aa8f`、`34161c80e`、`2b083428c`，均已推送 `colaswitch-dev`。run [52964580495](https://github.com/junglecola001/colaswitch/actions/runs/52964580495) 中 Frontend Tests 分片 2 通过；Frontend Checks 的 typecheck、knip、renderer build 和 Node 单测通过；Ubuntu Rust 格式仍有两处集成测试格式差异，前端分片 1 有 12 个过时断言，Windows Clippy 通过但集成测试发现 PowerShell 5.1 启动横幅问题。
 
-对 `34161c80e` 的 run [52968610115](https://github.com/junglecola001/colaswitch/actions/runs/52968610115) 中，Frontend Checks 和分片 2 通过。Ubuntu Rust 格式剩一处 `provider_commands.rs` 缩进差异；分片 1 剩 7 个失败，来自共享目录 API 未在 MSW 注册、Pi 旧断言、快捷 Agent 本地存储未清理，以及错误提示语言断言。上述问题已在 `2b083428c` 修正并推送。该 run 的 Windows 后端测试及 macOS job 尚未取得最终结果。针对 `2b083428c` 的 run [52971124187](https://github.com/junglecola001/colaswitch/actions/runs/52971124187) 已启动，待结果出来后按日志继续处理。开发机不执行 typecheck、测试或编译；五种语言的英文回退例外仍待补齐正式翻译。
+对 `34161c80e` 的 run [52968610115](https://github.com/junglecola001/colaswitch/actions/runs/52968610115) 中，Frontend Checks 和分片 2 通过。Ubuntu Rust 格式剩一处 `provider_commands.rs` 缩进差异；分片 1 剩 7 个失败。`2b083428c` 修正 handler、共享目录导航测试、语言断言和格式。针对该提交的 run [52971124187](https://github.com/junglecola001/colaswitch/actions/runs/52971124187) 已确认 Frontend Checks、Frontend Tests 分片 2、Ubuntu Rust 格式检查和 Ubuntu 后端测试通过；分片 1 仅余 3 个导航断言，已在 `bb1327d4c` 修复并推送。该 run 的 Windows/macOS 后端 job 尚在运行。针对 `bb1327d4c` 的 run [52972943016](https://github.com/junglecola001/colaswitch/actions/runs/52972943016) 已启动，等待全量结果。开发机不执行 typecheck、测试或编译；五种语言的英文回退例外仍待补齐正式翻译。
 
 ### 合并前检查清单
 
