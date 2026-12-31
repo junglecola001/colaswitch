@@ -1187,8 +1187,8 @@ describe("ProviderList Component", () => {
     expect(await screen.findByText("pi.empty.title")).toBeInTheDocument();
     expect(providerCardRenderSpy).not.toHaveBeenCalled();
     expect(
-      screen.getByRole("button", { name: "sharedCatalog.openProviders" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "provider.addProvider" }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not expose proxy or failover actions on Pi provider cards", async () => {
@@ -1541,8 +1541,8 @@ describe("ProviderList Component", () => {
       screen.queryByRole("button", { name: "provider.importCurrent" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "sharedCatalog.openProviders" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "provider.addProvider" }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not tell MiniMax Code users to click a missing import button", async () => {

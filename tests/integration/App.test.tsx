@@ -282,12 +282,12 @@ describe("App integration with MSW", () => {
 
     fireEvent.click(screen.getByText("create"));
     expect(
-      await screen.findByTestId("add-provider-dialog"),
+      await screen.findByText("universalProvider.title"),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByText("confirm-add"));
+    fireEvent.click(sidebarApp("Codex"));
     await waitFor(() =>
-      expect(screen.getByTestId("provider-list").textContent).toMatch(
-        /New codex Provider/,
+      expect(screen.getByTestId("provider-list").textContent).toContain(
+        "codex-1",
       ),
     );
 
@@ -596,11 +596,13 @@ describe("App integration with MSW", () => {
     );
     fireEvent.click(screen.getByText("create"));
     expect(
-      await screen.findByTestId("add-provider-dialog"),
+      await screen.findByText("universalProvider.title"),
     ).toBeInTheDocument();
     fireEvent.keyDown(window, { key: ",", metaKey: true });
     expect(await screen.findByTestId("settings-page")).toBeInTheDocument();
-    expect(screen.queryByTestId("add-provider-dialog")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("universalProvider.title"),
+    ).not.toBeInTheDocument();
   }, 10_000);
 
   it("asks before leaving an editor page with unsaved changes", async () => {
@@ -1159,7 +1161,9 @@ describe("App integration with MSW", () => {
 
     await waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledWith(
-        expect.stringContaining("读取配置中的供应商标识失败"),
+        expect.stringContaining(
+          "Failed to read provider identifiers from config",
+        ),
       );
     });
 
