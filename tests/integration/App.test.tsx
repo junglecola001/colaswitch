@@ -287,6 +287,12 @@ describe("App integration with MSW", () => {
         "page",
       ),
     );
+    fireEvent.click(sidebarApp("nav.back"));
+    await waitFor(() =>
+      expect(screen.getByTestId("provider-list").textContent).toContain(
+        "codex-1",
+      ),
+    );
 
     fireEvent.click(screen.getByText("edit"));
     expect(
@@ -593,10 +599,7 @@ describe("App integration with MSW", () => {
     );
     fireEvent.click(screen.getByText("create"));
     await waitFor(() =>
-      expect(sidebarApp("nav.sharedProviders")).toHaveAttribute(
-        "aria-current",
-        "page",
-      ),
+      expect(screen.queryByTestId("provider-list")).not.toBeInTheDocument(),
     );
     fireEvent.keyDown(window, { key: ",", metaKey: true });
     expect(await screen.findByTestId("settings-page")).toBeInTheDocument();

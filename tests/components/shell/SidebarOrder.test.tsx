@@ -202,11 +202,9 @@ describe("Sidebar app ordering", () => {
       select,
     );
     const apps = within(screen.getByRole("group", { name: "nav.appsGroup" }));
-    expect(apps.getAllByRole("button")).toHaveLength(2);
+    expect(apps.getAllByRole("button")).toHaveLength(3);
     expect(apps.getByRole("button", { name: "Claude Code" })).toBeVisible();
-    expect(
-      apps.queryByRole("button", { name: "Claude Desktop" }),
-    ).not.toBeInTheDocument();
+    expect(apps.getByRole("button", { name: "Claude Desktop" })).toBeVisible();
     expect(apps.getByRole("button", { name: "Codex" })).toBeVisible();
     expect(screen.getByRole("button", { name: "nav.agents" })).toHaveAttribute(
       "aria-current",
