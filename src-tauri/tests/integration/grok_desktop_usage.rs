@@ -1,6 +1,6 @@
 use std::fs;
 
-use cc_switch_lib::{get_grok_desktop_usage_status, set_grok_desktop_usage_enabled};
+use colaswitch_lib::{get_grok_desktop_usage_status, set_grok_desktop_usage_enabled};
 use serde_json::Value;
 
 use crate::support::{ensure_test_home, reset_test_fs, test_mutex};

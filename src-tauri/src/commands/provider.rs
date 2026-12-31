@@ -1254,7 +1254,9 @@ pub async fn get_shared_provider_options(
     run_db_task(&state, |state| {
         let options = ProviderService::list_universal(state)?
             .into_values()
-            .filter(|provider| matches!(provider.provider_type.as_str(), "newapi" | "custom_gateway"))
+            .filter(|provider| {
+                matches!(provider.provider_type.as_str(), "newapi" | "custom_gateway")
+            })
             .map(|provider| SharedProviderOption {
                 id: provider.id,
                 name: provider.name,

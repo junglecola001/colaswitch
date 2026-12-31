@@ -2,8 +2,8 @@
 //!
 //! 提供统一供应商的 CRUD 操作。
 
-use crate::database::{lock_conn, to_json_string, Database};
 use crate::app_config::AppType;
+use crate::database::{lock_conn, to_json_string, Database};
 use crate::error::AppError;
 use crate::provider::{Provider, UniversalProvider};
 use rusqlite::{Connection, OptionalExtension};

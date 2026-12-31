@@ -91,7 +91,13 @@ describe("Sidebar app ordering", () => {
     };
     const appOrder = ["pi", "codex", "claude"];
 
-    renderSidebar({ appOrder }, visibleApps);
+    renderSidebar(
+      { appOrder },
+      visibleApps,
+      undefined,
+      "providers",
+      APP_IDS.filter((app) => app !== "claude-desktop"),
+    );
 
     const appsGroup = screen.getByRole("group", { name: "nav.appsGroup" });
     const renderedIds = within(appsGroup)
@@ -194,8 +200,11 @@ describe("Sidebar app ordering", () => {
       select,
     );
     const apps = within(screen.getByRole("group", { name: "nav.appsGroup" }));
-    expect(apps.getAllByRole("button")).toHaveLength(2);
+    expect(apps.getAllByRole("button")).toHaveLength(3);
     expect(apps.getByRole("button", { name: "Claude Code" })).toBeVisible();
+    expect(
+      apps.getByRole("button", { name: "Claude Desktop" }),
+    ).toBeVisible();
     expect(apps.getByRole("button", { name: "Codex" })).toBeVisible();
     expect(screen.getByRole("button", { name: "nav.agents" })).toHaveAttribute(
       "aria-current",

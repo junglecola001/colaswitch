@@ -1,4 +1,4 @@
-use cc_switch_lib::{
+use colaswitch_lib::{
     AppType, McpApps, McpServer, McpService, Prompt, PromptService, Provider, ProviderService,
 };
 use serde_json::json;
@@ -82,7 +82,7 @@ fn stepcode_directory_override_keeps_provider_and_prompt_in_the_same_tree() {
     reset_test_fs();
     let state = create_test_state().unwrap();
     let root = tempfile::tempdir().unwrap();
-    cc_switch_lib::update_settings(cc_switch_lib::AppSettings {
+    colaswitch_lib::update_settings(colaswitch_lib::AppSettings {
         stepcode_config_dir: Some(root.path().to_string_lossy().into_owned()),
         ..Default::default()
     })
@@ -105,7 +105,7 @@ fn stepcode_directory_override_keeps_provider_and_prompt_in_the_same_tree() {
         "Custom root"
     );
     assert!(!ensure_test_home().join(".stepcode").exists());
-    cc_switch_lib::update_settings(Default::default()).unwrap();
+    colaswitch_lib::update_settings(Default::default()).unwrap();
 }
 
 #[test]

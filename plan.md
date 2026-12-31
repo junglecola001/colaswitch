@@ -172,7 +172,11 @@
 | 12 · 资源与会话 | 按适配器能力开放会话、产物、MCP、Skills、提示词和指令。资源同步支持选择目标、差异预览、冲突处理与撤销，沿用 CCS 插件入口 | 两个 Agent 共享资源时，应用专属字段可保留。会话按来源和实例去重，产物能定位到原会话，断开后可恢复 |
 | 13 · 发布与迁移 | 在 Windows、macOS、Linux 上验证各自支持的客户端。交付安装包、逐项兼容表、升级备份和回退路径 | 老版本升级、全新安装、崩溃恢复、卸载与回退均有记录。对照两份清单复核每个名称与能力，列明平台限制和未通过项 |
 
-**当前批次状态。** 批次 1 的导航和 Agent 目录首版已提交到 `colaswitch-dev`。2026-12-31 补充实现了 Magpie 风格 Agent 工作区首阶段：运行/安装状态卡片、代理接管控制、供应商摘要以及独立客户端管理入口。逐应用模型字段、外部配置漂移、断开恢复预览、真实客户端验收和完整 Agent 清单仍按 `docs/tasks/02-agent-workspace.md` 追踪；GitHub Actions 检查尚待推送后的远程运行，本机不执行静态检查、测试或编译。
+**当前批次状态。** 批次 1 的导航和 Agent 目录首版已提交到 `colaswitch-dev`。2026-12-31 补充实现了 Magpie 风格 Agent 工作区首阶段：运行/安装状态卡片、代理接管控制、供应商摘要以及独立客户端管理入口。逐应用模型字段、外部配置漂移、断开恢复预览、真实客户端验收和完整 Agent 清单仍按 `docs/tasks/02-agent-workspace.md` 追踪。本阶段的 GitHub Actions run `52935566157` 已结束且失败；失败原因、尚未提交的修复和复验要求见下方。开发机不执行静态检查、测试或编译。
+
+**CI 交接（2026-12-31）。** 最新 run [52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157) 针对 `b88c84dcb`：Frontend Checks 中 typecheck、knip 和 renderer build 通过；格式检查报告 10 个文件，node unit tests 的 5 个失败来自德、日、韩、俄、土语缺少 Agent 工作区文案。Frontend Tests 分片 1 有 25 个失败，包含复制回调缺失、侧栏/客户端入口断言过期、Antigravity Desktop 行断言及一个 IconPicker 用例；分片 2 的教程导航断言仍按旧页面顺序。Ubuntu Rust 格式检查失败于 `commands/provider.rs`、`database/dao/universal_providers.rs` 和 `services/provider/mod.rs`。Windows Clippy 报告 173 处测试引用旧 crate 名 `cc_switch_lib`，当前 Cargo library 名为 `colaswitch_lib`；macOS 后端任务被取消，未得到检查结论。CI gate 因上游失败而失败。
+
+当前工作区有未提交的 CI 修复，覆盖复制处理与客户端管理交互、相关前端断言、Rust 格式和集成测试 crate 名称。非中、英文 LocaleParity 例外目前明确允许新 Agent 命名空间使用英文回退文案，后续仍需补齐翻译。所有修复都尚未由 GitHub Actions 复验；不得将其描述为已通过。下一步应审阅工作区差异，完成格式修正，再推送并复跑 Actions。不要在本机运行 typecheck、测试或编译。
 
 ### 合并前检查清单
 

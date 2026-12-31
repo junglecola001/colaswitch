@@ -9739,7 +9739,9 @@ impl ProviderService {
         let model = model.trim();
         // Codex's existing projector embeds the model ID in a quoted TOML string.
         if model.is_empty()
-            || model.chars().any(|ch| ch.is_control() || ch == '"' || ch == '\\')
+            || model
+                .chars()
+                .any(|ch| ch.is_control() || ch == '"' || ch == '\\')
         {
             return Err(AppError::InvalidInput("Invalid model identifier".into()));
         }
@@ -9755,22 +9757,36 @@ impl ProviderService {
         let mut child = match &app_type {
             AppType::Claude => {
                 provider.apps.claude = true;
-                provider.models.claude.get_or_insert_with(Default::default).model = Some(model.into());
+                provider
+                    .models
+                    .claude
+                    .get_or_insert_with(Default::default)
+                    .model = Some(model.into());
                 provider.to_claude_provider()
             }
             AppType::Codex => {
                 provider.apps.codex = true;
-                provider.models.codex.get_or_insert_with(Default::default).model = Some(model.into());
+                provider
+                    .models
+                    .codex
+                    .get_or_insert_with(Default::default)
+                    .model = Some(model.into());
                 provider.to_codex_provider()
             }
             AppType::Gemini => {
                 provider.apps.gemini = true;
-                provider.models.gemini.get_or_insert_with(Default::default).model = Some(model.into());
+                provider
+                    .models
+                    .gemini
+                    .get_or_insert_with(Default::default)
+                    .model = Some(model.into());
                 provider.to_gemini_provider()
             }
             _ => None,
         }
-        .ok_or_else(|| AppError::InvalidInput("Agent does not support shared assignment yet".into()))?;
+        .ok_or_else(|| {
+            AppError::InvalidInput("Agent does not support shared assignment yet".into())
+        })?;
 
         if let Some(existing) = state.db.get_provider_by_id(&child.id, &app_type)? {
             // Preserve the Agent-local presentation and ordering while allowing this
@@ -9781,7 +9797,9 @@ impl ProviderService {
             child.sort_index = existing.sort_index;
         }
         Self::validate_provider_settings(&app_type, &child)?;
-        state.db.save_universal_assignment(&provider, &app_type, &child)
+        state
+            .db
+            .save_universal_assignment(&provider, &app_type, &child)
     }
 
     /// 删除统一供应商

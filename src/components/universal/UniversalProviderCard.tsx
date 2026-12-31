@@ -47,23 +47,25 @@ export function UniversalProviderCard({
 
         {/* 操作按钮 */}
         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-          {onSync && <HoverTip
-            content={t("universalProvider.sync", {
-              defaultValue: "同步到应用",
-            })}
-          >
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => onSync(provider.id)}
-              aria-label={t("universalProvider.sync", {
+          {onSync && (
+            <HoverTip
+              content={t("universalProvider.sync", {
                 defaultValue: "同步到应用",
               })}
             >
-              <RefreshCw className="h-4 w-4" />
-            </Button>
-          </HoverTip>}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => onSync(provider.id)}
+                aria-label={t("universalProvider.sync", {
+                  defaultValue: "同步到应用",
+                })}
+              >
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+            </HoverTip>
+          )}
           <HoverTip
             content={t("universalProvider.duplicate", { defaultValue: "复制" })}
           >
@@ -90,17 +92,21 @@ export function UniversalProviderCard({
               <Edit2 className="h-4 w-4" />
             </Button>
           </HoverTip>
-          {(!onManageAgents || enabledApps.length === 0) && <HoverTip content={t("common.delete", { defaultValue: "删除" })}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-destructive hover:text-destructive"
-              onClick={() => onDelete(provider.id)}
-              aria-label={t("common.delete", { defaultValue: "删除" })}
+          {(!onManageAgents || enabledApps.length === 0) && (
+            <HoverTip
+              content={t("common.delete", { defaultValue: "删除" })}
             >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </HoverTip>}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-destructive hover:text-destructive"
+                onClick={() => onDelete(provider.id)}
+                aria-label={t("common.delete", { defaultValue: "删除" })}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </HoverTip>
+          )}
         </div>
         {onManageAgents && (
           <Button variant="neutral" size="compact" onClick={onManageAgents}>

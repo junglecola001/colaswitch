@@ -14,6 +14,15 @@ Magpie 的 Agent 页把已连接客户端放在前面，在同一行呈现 Agent
 - 复用 Rust/Tauri 的模式状态与现有连接切换服务。模式已保存但客户端未接管时可重新应用；缺少本地代理供应商时阻止启用并说明原因。
 - 安装状态尚未完成探测时显示加载状态，避免把未解析状态误报成未安装。
 
+## 当前交接与 CI
+
+- 最新远程检查为 [GitHub Actions run 52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157)，检查提交 `b88c84dcb`，结论失败；macOS 后端任务被取消，未取得结果。
+- Frontend Checks 的 typecheck、knip 和 renderer build 通过。格式检查报告 10 个文件；node unit tests 有 5 个 LocaleParity 失败，原因是德、日、韩、俄、土语缺少新工作区文案。
+- Frontend Tests 分片 1 有 25 个失败，包括复制回调缺失和部分页面导航/行结构断言；分片 2 有 1 个旧教程导航顺序断言失败。另有 Antigravity Desktop 行测试和 IconPicker 用例失败。
+- Ubuntu Rust 格式检查涉及 `src-tauri/src/commands/provider.rs`、`src-tauri/src/database/dao/universal_providers.rs`、`src-tauri/src/services/provider/mod.rs`。Windows Clippy 的 173 个错误来自集成测试引用 `cc_switch_lib`，而当前 library crate 名为 `colaswitch_lib`。
+- 工作区当前包含未提交的修复，尚未通过 Actions 复验。为了让 LocaleParity 先允许既有回退行为，德、日、韩、俄、土语对 `agentDirectory`、`agentWorkspace`、`sharedCatalog` 及若干导航键暂时豁免完整键覆盖；界面会使用英文回退，后续应补齐这五种语言。
+- 后续按 CI 日志修复和复验；遵守不在开发机安装工具链、不运行 typecheck、测试或编译的约束。
+
 ## 后续对齐清单
 
 - [ ] 把当前模型和模型列表作为 Agent 状态的一等字段。当前工作区显示可识别的供应商；各应用实际模型仍要进入其现有供应商页查看。

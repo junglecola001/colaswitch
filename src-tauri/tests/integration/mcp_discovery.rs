@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::Path;
 
-use cc_switch_lib::{
+use colaswitch_lib::{
     hermes_config, qoder_config::QoderEdition, update_settings, AppSettings, McpServer, McpService,
     WorkBuddyEdition,
 };

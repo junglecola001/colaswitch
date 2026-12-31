@@ -1010,11 +1010,6 @@ export function AppsPage(directory: AppsPageProps = {}) {
         ...directory,
         settings,
         onAssign: directory.onOpenSharedProviders ? setAssigningAgent : undefined,
-        takeoverStatus,
-        takeoverPending,
-        onToggleTakeover: (app, enabled) => {
-          void setTakeoverForApp({ appType: app, enabled });
-        },
       }}
     >
       <AppPageHeader

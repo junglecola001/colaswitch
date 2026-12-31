@@ -1,4 +1,4 @@
-use cc_switch_lib::{
+use colaswitch_lib::{
     update_settings, AppSettings, AppType, McpServer, McpService, Prompt, PromptService, Provider,
     ProviderService, WorkBuddyEdition,
 };

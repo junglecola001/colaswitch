@@ -46,11 +46,15 @@ export function SharedProviderAssignmentDialog({
     queryFn: () => universalProvidersApi.getOptions(),
     retry: false,
   });
-  const options = [...(data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+  const options = [...(data ?? [])].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
   const selection = options.find((option) => option.id === sourceId);
   const assign = useMutation({
     mutationFn: (openConnection: boolean) =>
-      universalProvidersApi.assign(sourceId, app, model.trim()).then(() => openConnection),
+      universalProvidersApi
+        .assign(sourceId, app, model.trim())
+        .then(() => openConnection),
     onSuccess: async (openConnection) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ["providers", app] }),
@@ -64,7 +68,10 @@ export function SharedProviderAssignmentDialog({
   const canSave = Boolean(selection && model.trim()) && !assign.isPending;
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !assign.isPending && onClose()}>
+    <Dialog
+      open
+      onOpenChange={(open) => !open && !assign.isPending && onClose()}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -89,7 +96,10 @@ export function SharedProviderAssignmentDialog({
               disabled={assign.isPending}
               onValueChange={(id) => {
                 setSourceId(id);
-                setModel(options.find((option) => option.id === id)?.models[app]?.model ?? "");
+                setModel(
+                  options.find((option) => option.id === id)?.models[app]
+                    ?.model ?? "",
+                );
                 assign.reset();
               }}
             >
@@ -98,12 +108,16 @@ export function SharedProviderAssignmentDialog({
               </SelectTrigger>
               <SelectContent>
                 {options.map(({ id, name }) => (
-                  <SelectItem key={id} value={id}>{name}</SelectItem>
+                  <SelectItem key={id} value={id}>
+                    {name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <div className="space-y-1">
-              <Label htmlFor="shared-assignment-model">{t("sharedCatalog.modelId")}</Label>
+              <Label htmlFor="shared-assignment-model">
+                {t("sharedCatalog.modelId")}
+              </Label>
               <Input
                 id="shared-assignment-model"
                 value={model}
@@ -114,13 +128,23 @@ export function SharedProviderAssignmentDialog({
           </div>
         )}
         {assign.error && (
-          <p role="alert" className="text-danger-text">{extractErrorMessage(assign.error)}</p>
+          <p role="alert" className="text-danger-text">
+            {extractErrorMessage(assign.error)}
+          </p>
         )}
         <DialogFooter>
-          <Button variant="neutral" onClick={onClose} disabled={assign.isPending}>
+          <Button
+            variant="neutral"
+            onClick={onClose}
+            disabled={assign.isPending}
+          >
             {t("common.cancel")}
           </Button>
-          <Button variant="neutral" disabled={!canSave} onClick={() => assign.mutate(false)}>
+          <Button
+            variant="neutral"
+            disabled={!canSave}
+            onClick={() => assign.mutate(false)}
+          >
             {t("common.save")}
           </Button>
           <Button disabled={!canSave} onClick={() => assign.mutate(true)}>

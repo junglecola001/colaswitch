@@ -3,7 +3,7 @@ use std::fs;
 
 use serde_json::json;
 
-use cc_switch_lib::{
+use colaswitch_lib::{
     get_claude_mcp_path, get_claude_settings_path, get_grok_config_path,
     import_default_config_test_hook, update_settings, AppError, AppSettings, AppType, McpApps,
     McpServer, McpService, MultiAppConfig, ProviderService,
@@ -1102,7 +1102,7 @@ fn set_mcp_enabled_for_codex_writes_live_config() {
         "server should have Codex app enabled after toggle"
     );
 
-    let toml_path = cc_switch_lib::get_codex_config_path();
+    let toml_path = colaswitch_lib::get_codex_config_path();
     assert!(
         toml_path.exists(),
         "enabling server should trigger sync to ~/.codex/config.toml"
@@ -2003,7 +2003,7 @@ fn resync_app_reports_each_app_and_leaves_broken_config_untouched() {
     assert_eq!(serialized, json!({"app": "claude", "ok": true}));
 }
 
-fn omp_test_state() -> (cc_switch_lib::AppState, std::path::PathBuf) {
+fn omp_test_state() -> (colaswitch_lib::AppState, std::path::PathBuf) {
     reset_test_fs();
     let path = ensure_test_home().join(".omp/agent/mcp.json");
     fs::create_dir_all(path.parent().unwrap()).unwrap();

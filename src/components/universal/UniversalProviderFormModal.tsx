@@ -659,7 +659,9 @@ requires_openai_auth = true`;
         </div>
 
         {/* 配置 JSON 预览 */}
-        {!catalogOnly && isEditMode && (claudeEnabled || codexEnabled || geminiEnabled) && (
+        {!catalogOnly &&
+          isEditMode &&
+          (claudeEnabled || codexEnabled || geminiEnabled) && (
           <div className="space-y-4">
             <Label>
               {t("universalProvider.configJsonPreview", {

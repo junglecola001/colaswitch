@@ -125,6 +125,8 @@ describe("FirstRunNoticeDialog", () => {
     }
 
     expect(onNavigatePage.mock.calls.map((c) => c[0])).toEqual([
+      "sharedProviders",
+      "providers",
       "apps",
       "usage",
       "auth",
