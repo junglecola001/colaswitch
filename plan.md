@@ -174,9 +174,9 @@
 
 **当前批次状态。** 批次 1 的导航和 Agent 目录首版已提交到 `colaswitch-dev`。2026-12-31 补充实现了 Magpie 风格 Agent 工作区首阶段：运行/安装状态卡片、代理接管控制、供应商摘要以及独立客户端管理入口。逐应用模型字段、外部配置漂移、断开恢复预览、真实客户端验收和完整 Agent 清单仍按 `docs/tasks/02-agent-workspace.md` 追踪。本阶段的 GitHub Actions run `52935566157` 已结束且失败；失败原因、尚未提交的修复和复验要求见下方。开发机不执行静态检查、测试或编译。
 
-**CI 交接（2026-12-31）。** 最新 run [52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157) 针对 `b88c84dcb`：Frontend Checks 中 typecheck、knip 和 renderer build 通过；格式检查报告 10 个文件，node unit tests 的 5 个失败来自德、日、韩、俄、土语缺少 Agent 工作区文案。Frontend Tests 分片 1 有 25 个失败，包含复制回调缺失、侧栏/客户端入口断言过期、Antigravity Desktop 行断言及一个 IconPicker 用例；分片 2 的教程导航断言仍按旧页面顺序。Ubuntu Rust 格式检查失败于 `commands/provider.rs`、`database/dao/universal_providers.rs` 和 `services/provider/mod.rs`。Windows Clippy 报告 173 处测试引用旧 crate 名 `cc_switch_lib`，当前 Cargo library 名为 `colaswitch_lib`；macOS 后端任务被取消，未得到检查结论。CI gate 因上游失败而失败。
+**CI 交接（2026-12-31）。** run [52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157) 对 `b88c84dcb` 发现 LocaleParity、前端断言、格式与测试 crate 名问题。修复先后提交为 `3a4d9aa8f`、`34161c80e`、`2b083428c`，均已推送 `colaswitch-dev`。run [52964580495](https://github.com/junglecola001/colaswitch/actions/runs/52964580495) 中 Frontend Tests 分片 2 通过；Frontend Checks 的 typecheck、knip、renderer build 和 Node 单测通过；Ubuntu Rust 格式仍有两处集成测试格式差异，前端分片 1 有 12 个过时断言，Windows Clippy 通过但集成测试发现 PowerShell 5.1 启动横幅问题。
 
-当前工作区有未提交的 CI 修复，覆盖复制处理与客户端管理交互、相关前端断言、Rust 格式和集成测试 crate 名称。非中、英文 LocaleParity 例外目前明确允许新 Agent 命名空间使用英文回退文案，后续仍需补齐翻译。所有修复都尚未由 GitHub Actions 复验；不得将其描述为已通过。下一步应审阅工作区差异，完成格式修正，再推送并复跑 Actions。不要在本机运行 typecheck、测试或编译。
+对 `34161c80e` 的 run [52968610115](https://github.com/junglecola001/colaswitch/actions/runs/52968610115) 中，Frontend Checks 和分片 2 通过。Ubuntu Rust 格式剩一处 `provider_commands.rs` 缩进差异；分片 1 剩 7 个失败，来自共享目录 API 未在 MSW 注册、Pi 旧断言、快捷 Agent 本地存储未清理，以及错误提示语言断言。上述问题已在 `2b083428c` 修正并推送。该 run 的 Windows 后端测试及 macOS job 尚未取得最终结果。针对 `2b083428c` 的 run [52971124187](https://github.com/junglecola001/colaswitch/actions/runs/52971124187) 已启动，待结果出来后按日志继续处理。开发机不执行 typecheck、测试或编译；五种语言的英文回退例外仍待补齐正式翻译。
 
 ### 合并前检查清单
 

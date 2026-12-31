@@ -16,12 +16,11 @@ Magpie 的 Agent 页把已连接客户端放在前面，在同一行呈现 Agent
 
 ## 当前交接与 CI
 
-- 最新远程检查为 [GitHub Actions run 52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157)，检查提交 `b88c84dcb`，结论失败；macOS 后端任务被取消，未取得结果。
-- Frontend Checks 的 typecheck、knip 和 renderer build 通过。格式检查报告 10 个文件；node unit tests 有 5 个 LocaleParity 失败，原因是德、日、韩、俄、土语缺少新工作区文案。
-- Frontend Tests 分片 1 有 25 个失败，包括复制回调缺失和部分页面导航/行结构断言；分片 2 有 1 个旧教程导航顺序断言失败。另有 Antigravity Desktop 行测试和 IconPicker 用例失败。
-- Ubuntu Rust 格式检查涉及 `src-tauri/src/commands/provider.rs`、`src-tauri/src/database/dao/universal_providers.rs`、`src-tauri/src/services/provider/mod.rs`。Windows Clippy 的 173 个错误来自集成测试引用 `cc_switch_lib`，而当前 library crate 名为 `colaswitch_lib`。
-- 工作区当前包含未提交的修复，尚未通过 Actions 复验。为了让 LocaleParity 先允许既有回退行为，德、日、韩、俄、土语对 `agentDirectory`、`agentWorkspace`、`sharedCatalog` 及若干导航键暂时豁免完整键覆盖；界面会使用英文回退，后续应补齐这五种语言。
-- 后续按 CI 日志修复和复验；遵守不在开发机安装工具链、不运行 typecheck、测试或编译的约束。
+- 修复提交 `3a4d9aa8f`、`34161c80e`、`2b083428c` 已推送 `colaswitch-dev`。run [52964580495](https://github.com/junglecola001/colaswitch/actions/runs/52964580495) 的前端 typecheck、knip、renderer build 和 Node 单测通过；Frontend Tests 分片 2 通过。该轮仍有前端分片 1 断言和 Ubuntu Rust 格式失败。
+- run [52968610115](https://github.com/junglecola001/colaswitch/actions/runs/52968610115) 中 Frontend Checks 和分片 2 通过。分片 1 的 7 个失败定位为 MSW 缺少 `get_universal_providers` handler、Pi 的旧行为断言、Qoder 旧式 AddProviderDialog 断言及快捷 Agent 持久化状态残留；Rust 只剩 `provider_commands.rs` 一处格式差异。提交 `2b083428c` 增加 handler、更新导航流程断言、纠正错误文案断言并修复格式。该 run 的 macOS/Windows 后端结果没有完成汇总。
+- 对 `2b083428c` 的复验 run [52971124187](https://github.com/junglecola001/colaswitch/actions/runs/52971124187) 已启动，结果待查。Windows Clippy 在上一轮已通过；更早的 Windows 测试只失败于 PowerShell 5.1 横幅，本轮已在测试子进程增加 `-NoLogo`。
+- 德、日、韩、俄、土语对 `agentDirectory`、`agentWorkspace`、`sharedCatalog` 和部分导航键目前暂时豁免完整键覆盖，界面使用英文回退，后续应补齐这五种语言。
+- 继续按最新 CI 日志修复并复验；开发机不运行 typecheck、测试或编译。
 
 ## 后续对齐清单
 
