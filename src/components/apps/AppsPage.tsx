@@ -1019,8 +1019,7 @@ export function AppsPage(directory: AppsPageProps = {}) {
     >
       <AppPageHeader
         icon={<LayoutGrid className="h-5 w-5" strokeWidth={1.5} />}
-        title={t("appsPage.helpTitle")}
-        subtitle={t("nav.agents")}
+        title={t("agentWorkspace.clientManagement")}
         titleExtra={
           <HelpTip title={t("appsPage.helpTitle")}>
             {t("appsPage.helpBody")}
