@@ -556,10 +556,10 @@ jobs:
               throw "WSL2-backed test path is unavailable: $path"
             }
           }
-          $bins = @(Get-ChildItem -LiteralPath "src-tauri/target/debug/deps" -Filter "cc_switch_lib-*.exe" -File)
+          $bins = @(Get-ChildItem -LiteralPath "src-tauri/target/debug/deps" -Filter "colaswitch_lib-*.exe" -File)
           if (@($bins).Count -ne 1) {
             $found = if (@($bins).Count -eq 0) { "(none)" } else { ($bins | ForEach-Object { $_.FullName }) -join ", " }
-            throw "Expected exactly 1 cc_switch_lib-*.exe test binary in src-tauri/target/debug/deps, found $(@($bins).Count): $found"
+            throw "Expected exactly 1 colaswitch_lib-*.exe test binary in src-tauri/target/debug/deps, found $(@($bins).Count): $found"
           }
           $testBinary = $bins[0].FullName
           "CC_SWITCH_TEST_EXE=$testBinary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append

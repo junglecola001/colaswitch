@@ -176,7 +176,7 @@
 
 **CI 交接（2026-12-31）。** run [52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157) 对 `b88c84dcb` 发现 LocaleParity、前端断言、格式与测试 crate 名问题。修复先后提交为 `3a4d9aa8f`、`34161c80e`、`2b083428c`，均已推送 `colaswitch-dev`。run [52964580495](https://github.com/junglecola001/colaswitch/actions/runs/52964580495) 中 Frontend Tests 分片 2 通过；Frontend Checks 的 typecheck、knip、renderer build 和 Node 单测通过；Ubuntu Rust 格式仍有两处集成测试格式差异，前端分片 1 有 12 个过时断言，Windows Clippy 通过但集成测试发现 PowerShell 5.1 启动横幅问题。
 
-run [52985473417](https://github.com/junglecola001/colaswitch/actions/runs/52985473417) 中 Frontend Checks、两个前端分片与 Ubuntu 后端通过；Windows hook 唯一失败原因为 PowerShell wrapper 先读尽 stdin，导致脚本拿不到 JSON、队列未生成。提交 `b7e5409f0` 已移除 wrapper 的 stdin 预读，仅通过 `CCSWITCH_HOOK_SCRIPT` 环境变量传路径、检查存在后直接执行脚本。最新 run [52989045740](https://github.com/junglecola001/colaswitch/actions/runs/52989045740) 中 Frontend Checks、两个前端分片与 Ubuntu 后端已通过；Windows 和 macOS 后端仍在运行，最终状态待确认。开发机不执行 typecheck、测试或编译；五种语言的英文回退例外仍待补齐正式翻译。
+run [52985473417](https://github.com/junglecola001/colaswitch/actions/runs/52985473417) 中 Frontend Checks、两个前端分片与 Ubuntu 后端通过；Windows hook 唯一失败原因为 PowerShell wrapper 先读尽 stdin，导致脚本拿不到 JSON、队列未生成。提交 `b7e5409f0` 已移除 wrapper 的 stdin 预读，仅通过 `CCSWITCH_HOOK_SCRIPT` 环境变量传路径、检查存在后直接执行脚本。run [52989045740](https://github.com/junglecola001/colaswitch/actions/runs/52989045740) 的 Frontend Checks、两个前端分片、Ubuntu 和 macOS 后端通过；Windows Clippy 与 6,560 个测试也通过，WSL2 契约步骤因仍按旧库名 `cc_switch_lib-*.exe` 查找测试二进制而失败。当前 `Cargo.toml` 的库名是 `colaswitch_lib`，CI 查找模式已改为 `colaswitch_lib-*.exe`，等待下一轮 Actions 复验。开发机不执行 typecheck、测试或编译；五种语言的英文回退例外仍待补齐正式翻译。
 
 ### 合并前检查清单
 

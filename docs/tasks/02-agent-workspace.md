@@ -18,7 +18,7 @@ Magpie 的 Agent 页把已连接客户端放在前面，在同一行呈现 Agent
 
 - 修复提交 `3a4d9aa8f`、`34161c80e`、`2b083428c` 已推送 `colaswitch-dev`。run [52964580495](https://github.com/junglecola001/colaswitch/actions/runs/52964580495) 的前端 typecheck、knip、renderer build 和 Node 单测通过；Frontend Tests 分片 2 通过。该轮仍有前端分片 1 断言和 Ubuntu Rust 格式失败。
 - run [52968610115](https://github.com/junglecola001/colaswitch/actions/runs/52968610115) 中 Frontend Checks 和分片 2 通过。分片 1 的 7 个失败定位为 MSW 缺少 `get_universal_providers` handler、Pi 的旧行为断言、Qoder 旧式 AddProviderDialog 断言及快捷 Agent 持久化状态残留；Rust 只剩 `provider_commands.rs` 一处格式差异。提交 `2b083428c` 增加 handler、更新导航流程断言、纠正错误文案断言并修复格式。该 run 的 macOS/Windows 后端结果没有完成汇总。
-- run [52985473417](https://github.com/junglecola001/colaswitch/actions/runs/52985473417) 中前端检查、两个前端分片与 Ubuntu 后端通过；Windows 唯一失败为 Grok Desktop usage hook 测试，PowerShell wrapper 预读 stdin 导致队列文件未生成。提交 `b7e5409f0` 已让 hook 脚本直接读取 stdin。最新 run [52989045740](https://github.com/junglecola001/colaswitch/actions/runs/52989045740) 中 Frontend Checks、两个前端分片和 Ubuntu 后端通过；Windows/macOS 后端仍在运行。开发机不运行 typecheck、测试或编译。
+- run [52985473417](https://github.com/junglecola001/colaswitch/actions/runs/52985473417) 中前端检查、两个前端分片与 Ubuntu 后端通过；Windows 唯一失败为 Grok Desktop usage hook 测试，PowerShell wrapper 预读 stdin 导致队列文件未生成。提交 `b7e5409f0` 已让 hook 脚本直接读取 stdin。run [52989045740](https://github.com/junglecola001/colaswitch/actions/runs/52989045740) 的 Frontend Checks、两个前端分片、Ubuntu 和 macOS 后端通过；Windows Clippy 与 6,560 个测试也通过，WSL2 契约步骤因工作流按旧库名 `cc_switch_lib-*.exe` 查找测试二进制而失败。`src-tauri/Cargo.toml` 当前库名为 `colaswitch_lib`，已将 CI 匹配模式改为 `colaswitch_lib-*.exe`，等待下一轮 Actions 复验。开发机不运行 typecheck、测试或编译。
 - 德、日、韩、俄、土语对 `agentDirectory`、`agentWorkspace`、`sharedCatalog` 和部分导航键目前暂时豁免完整键覆盖，界面使用英文回退，后续应补齐这五种语言。
 - 继续按最新 CI 日志修复并复验；开发机不运行 typecheck、测试或编译。
 
