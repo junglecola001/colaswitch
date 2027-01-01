@@ -13,6 +13,17 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const nonEmptyString = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
 
+const modelConfigKeys = new Set([
+  "default",
+  "primary",
+  "providers",
+  "model",
+  "modelId",
+  "model_id",
+  "defaultModel",
+  "default_model",
+]);
+
 function modelId(value: unknown): string | null {
   if (typeof value === "string") return nonEmptyString(value);
   if (!isRecord(value)) return null;
@@ -29,23 +40,13 @@ function declaredModelIds(value: unknown): string[] {
   if (!isRecord(value)) return [];
 
   return Object.entries(value).flatMap(([key, entry]) => {
-    if (
-      [
-        "default",
-        "primary",
-        "providers",
-        "model",
-        "modelId",
-        "model_id",
-        "defaultModel",
-        "default_model",
-      ].includes(key)
-    ) {
-      return [];
-    }
+    if (modelConfigKeys.has(key)) return [];
     if (typeof entry === "string") return nonEmptyString(entry) ? [key] : [];
     if (!isRecord(entry)) return [];
-    return modelId(entry) || "name" in entry ? [key] : [];
+
+    const hasModelIdentity =
+      modelId(entry) !== null || typeof entry.name === "string";
+    return hasModelIdentity ? [key] : [];
   });
 }
 
