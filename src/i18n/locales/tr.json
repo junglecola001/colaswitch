@@ -3971,6 +3971,8 @@
     "statusRepair": "Yapılandırmanın onarılması gerekiyor",
     "statusDirect": "Doğrudan bağlantı",
     "connectionTarget": "Geçerli sağlayıcı",
+    "configuredDefaultModel": "Yapılandırılmış varsayılan model",
+    "providerModelList": "Sağlayıcı yapılandırmasındaki modeller",
     "noProvider": "Yapılandırılmış sağlayıcı yok",
     "providerCount": "{{count}} sağlayıcı kullanılabilir",
     "proxySwitch": "Yerel proxy",

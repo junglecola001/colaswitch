@@ -4039,6 +4039,8 @@
     "statusRepair": "Требуется исправить конфигурацию",
     "statusDirect": "Прямое подключение",
     "connectionTarget": "Текущий провайдер",
+    "configuredDefaultModel": "Настроенная модель по умолчанию",
+    "providerModelList": "Модели в конфигурации провайдера",
     "noProvider": "Провайдер не настроен",
     "providerCount": "Доступно провайдеров: {{count}}",
     "proxySwitch": "Локальный прокси",

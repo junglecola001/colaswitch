@@ -172,7 +172,7 @@
 | 12 · 资源与会话 | 按适配器能力开放会话、产物、MCP、Skills、提示词和指令。资源同步支持选择目标、差异预览、冲突处理与撤销，沿用 CCS 插件入口 | 两个 Agent 共享资源时，应用专属字段可保留。会话按来源和实例去重，产物能定位到原会话，断开后可恢复 |
 | 13 · 发布与迁移 | 在 Windows、macOS、Linux 上验证各自支持的客户端。交付安装包、逐项兼容表、升级备份和回退路径 | 老版本升级、全新安装、崩溃恢复、卸载与回退均有记录。对照两份清单复核每个名称与能力，列明平台限制和未通过项 |
 
-**当前批次状态。** 批次 1 的导航和 Agent 目录首版已提交到 `colaswitch-dev`。2026-12-31 补充实现了 Magpie 风格 Agent 工作区首阶段：运行/安装状态卡片、代理接管控制、供应商摘要以及独立客户端管理入口。逐应用模型字段、外部配置漂移、断开恢复预览、真实客户端验收和完整 Agent 清单仍按 `docs/tasks/02-agent-workspace.md` 追踪。本阶段的 GitHub Actions run `52935566157` 已结束且失败；失败原因、尚未提交的修复和复验要求见下方。开发机不执行静态检查、测试或编译。
+**当前批次状态。** 批次 1 的导航和 Agent 目录首版已提交到 `colaswitch-dev`。2026-12-31 补充实现了 Magpie 风格 Agent 工作区首阶段：运行/安装状态卡片、代理接管控制、供应商摘要以及独立客户端管理入口。2027-01-01 为德、日、韩、俄、土语补齐工作区翻译并移除英文回退豁免；当前卡片开始显示供应商配置中明确声明的默认模型和模型 ID。客户端实际生效模型、完整逐应用模型目录、外部配置漂移、断开恢复预览、真实客户端验收和完整 Agent 清单仍按 `docs/tasks/02-agent-workspace.md` 追踪。CI 修复与翻译复验已通过；当前模型摘要改动待 Actions 复验。开发机不执行静态检查、测试或编译。
 
 **CI 交接（2026-12-31）。** run [52935566157](https://github.com/junglecola001/colaswitch/actions/runs/52935566157) 对 `b88c84dcb` 发现 LocaleParity、前端断言、格式与测试 crate 名问题。修复先后提交为 `3a4d9aa8f`、`34161c80e`、`2b083428c`，均已推送 `colaswitch-dev`。run [52964580495](https://github.com/junglecola001/colaswitch/actions/runs/52964580495) 中 Frontend Tests 分片 2 通过；Frontend Checks 的 typecheck、knip、renderer build 和 Node 单测通过；Ubuntu Rust 格式仍有两处集成测试格式差异，前端分片 1 有 12 个过时断言，Windows Clippy 通过但集成测试发现 PowerShell 5.1 启动横幅问题。
 

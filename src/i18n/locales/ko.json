@@ -4039,6 +4039,8 @@
     "statusRepair": "구성 복구 필요",
     "statusDirect": "직접 연결",
     "connectionTarget": "현재 공급자",
+    "configuredDefaultModel": "구성된 기본 모델",
+    "providerModelList": "공급자 구성의 모델",
     "noProvider": "구성된 공급자 없음",
     "providerCount": "사용 가능한 공급자 {{count}}개",
     "proxySwitch": "로컬 프록시",

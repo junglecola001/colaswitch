@@ -4039,6 +4039,8 @@
     "statusRepair": "設定の修復が必要",
     "statusDirect": "直接接続",
     "connectionTarget": "現在のプロバイダー",
+    "configuredDefaultModel": "設定済みのデフォルトモデル",
+    "providerModelList": "プロバイダー設定内のモデル",
     "noProvider": "プロバイダーが設定されていません",
     "providerCount": "{{count}}件のプロバイダーを利用可能",
     "proxySwitch": "ローカルプロキシ",

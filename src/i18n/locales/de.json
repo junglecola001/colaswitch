@@ -4039,6 +4039,8 @@
     "statusRepair": "Konfiguration muss repariert werden",
     "statusDirect": "Direkt",
     "connectionTarget": "Aktueller Anbieter",
+    "configuredDefaultModel": "Konfiguriertes Standardmodell",
+    "providerModelList": "Modelle in der Anbieterkonfiguration",
     "noProvider": "Kein Anbieter konfiguriert",
     "providerCount": "{{count}} Anbieter verfügbar",
     "proxySwitch": "Lokaler Proxy",

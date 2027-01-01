@@ -22,6 +22,10 @@ import type { Provider, Settings } from "@/types";
 import type { AppMode } from "@/types/proxy";
 import { APP_IDS, appHas } from "@/config/appSpecs";
 import { APP_DISPLAY_NAME, AppGlyph } from "@/components/shell/AppGlyph";
+import {
+  summarizeProviderModels,
+  type AgentModelSummary,
+} from "@/components/apps/agentModelSummary";
 import { AppPageHeader } from "@/components/shell/AppPageHeader";
 import { isAppManaged } from "@/config/appConfig";
 import { useAppModeViews } from "@/lib/query/proxy";
@@ -57,6 +61,7 @@ interface AgentRowState {
   attached: boolean;
   needsRepair: boolean;
   provider?: Provider;
+  modelSummary: AgentModelSummary;
   providerId: string;
   providerCount: number;
   providerLoading: boolean;
@@ -144,6 +149,10 @@ export function AgentWorkspace({
           needsRepair,
           providerId,
           provider: providerId ? providers[providerId] : undefined,
+          modelSummary: summarizeProviderModels(
+            app,
+            providerId ? providers[providerId] : undefined,
+          ),
           providerCount: Object.keys(providers).length,
           providerLoading,
           attention,
@@ -582,6 +591,32 @@ function AgentWorkspaceCard({
             <span className="min-w-0 truncate" title={providerValue}>
               {providerValue}
             </span>
+            {row.modelSummary.configuredDefault && (
+              <>
+                <span className="text-fg-3">
+                  {t("agentWorkspace.configuredDefaultModel")}
+                </span>
+                <span
+                  className="min-w-0 truncate"
+                  title={row.modelSummary.configuredDefault}
+                >
+                  {row.modelSummary.configuredDefault}
+                </span>
+              </>
+            )}
+            {row.modelSummary.declaredModels.length > 0 && (
+              <>
+                <span className="text-fg-3">
+                  {t("agentWorkspace.providerModelList")}
+                </span>
+                <span
+                  className="min-w-0 truncate"
+                  title={row.modelSummary.declaredModels.join(", ")}
+                >
+                  {row.modelSummary.declaredModels.join(", ")}
+                </span>
+              </>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">

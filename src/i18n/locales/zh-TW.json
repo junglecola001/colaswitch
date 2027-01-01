@@ -4039,6 +4039,8 @@
     "statusRepair": "設定待修復",
     "statusDirect": "直連",
     "connectionTarget": "目前供應商",
+    "configuredDefaultModel": "已設定的預設模型",
+    "providerModelList": "供應商設定中的模型",
     "noProvider": "尚未設定供應商",
     "providerCount": "{{count}} 個可用供應商",
     "proxySwitch": "本機代理",
