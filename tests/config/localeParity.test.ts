@@ -44,37 +44,11 @@ function tags(value: string): string {
 
 const reference = flattenStrings(en);
 
-// The Agent workspace and shared catalog currently use English fallback in the
-// German, Japanese, Korean, Russian, and Turkish bundles. Keep that rollout
-// explicit so existing translations remain parity-checked while those pages
-// use the complete English copy until localized strings are added.
-const englishFallbackPrefixes = [
-  "agentDirectory.",
-  "agentWorkspace.",
-  "sharedCatalog.",
-];
-const englishFallbackKeys = new Set([
-  "nav.agents",
-  "nav.myData",
-  "nav.resources",
-  "nav.myModels",
-  "nav.sharedProviders",
-  "nav.gateway",
-  "nav.observability",
-  "nav.extensions",
-]);
-const hasEnglishFallback = (locale: string, key: string) =>
-  ["de", "ja", "ko", "ru", "tr"].includes(locale) &&
-  (englishFallbackKeys.has(key) ||
-    englishFallbackPrefixes.some((prefix) => key.startsWith(prefix)));
-
 describe("locale parity", () => {
-  it.each(locales)("defines every English key in %s", (name, tree) => {
+  it.each(locales)("defines every English key in %s", (_name, tree) => {
     const translations = flattenStrings(tree);
     expect(
-      [...reference.keys()].filter(
-        (key) => !translations.has(key) && !hasEnglishFallback(name, key),
-      ),
+      [...reference.keys()].filter((key) => !translations.has(key)),
     ).toEqual([]);
   });
 
