@@ -49,7 +49,7 @@ function declaredModelIds(value: unknown): string[] {
   });
 }
 
-/** Read only model identifiers explicitly present in the selected provider config. */
+/** Read model IDs declared in the selected provider config. */
 export function summarizeProviderModels(
   app: AppId,
   provider?: Provider,
